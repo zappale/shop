@@ -15,6 +15,8 @@ import { SearchModal } from "./search-modal";
 export function Nav() {
   const items: MenuItem[] = [
     { id: "default-nav-shop", items: [], title: "Shop", url: "/collections/all" },
+    { id: "nav-support", items: [], title: "Order help", url: "/support" },
+    { id: "nav-orders", items: [], title: "My orders", url: shopConfig.support.customerAccountUrl },
   ];
   return (
     <nav

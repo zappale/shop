@@ -80,6 +80,9 @@ export interface ShopConfig {
       isEnabled: boolean;
     };
   };
+  support: {
+    customerAccountUrl: string;
+  };
   site: {
     description: string;
     name: string;

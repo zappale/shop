@@ -23,6 +23,15 @@ export async function Footer() {
           {items.length > 0 && <FooterMenu items={items} />}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-start">
+              <Link href="/support" className="text-sm text-muted-foreground hover:text-foreground">
+                Order help & returns
+              </Link>
+              <a
+                href={shopConfig.support.customerAccountUrl}
+                className="cursor-pointer text-sm text-muted-foreground hover:text-foreground"
+              >
+                My orders
+              </a>
               {policies.map((policy) => (
                 <Link
                   key={policy.handle}

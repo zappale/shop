@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
         protocol: "https",
       },
     ],
-    unoptimized: !!process.env.V0_CALLBACK_URL,
+    unoptimized: process.env.NODE_ENV === "development" || !!process.env.V0_CALLBACK_URL,
   },
   partialPrefetching: true,
   // The `powered-by` header from lib/auth/request.ts already names Next.js.

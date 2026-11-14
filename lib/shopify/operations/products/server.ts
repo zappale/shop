@@ -317,6 +317,7 @@ const PRODUCTS_SEARCH_QUERY = gql(
       sortKey: $sortKey
       reverse: $reverse
       types: PRODUCT
+      unavailableProducts: LAST
     ) {
       edges {
         cursor
@@ -395,6 +396,7 @@ const SEARCH_FACETS_QUERY = gql(
       query: $query
       productFilters: $productFilters
       types: PRODUCT
+      unavailableProducts: LAST
       first: 1
     ) {
       totalCount

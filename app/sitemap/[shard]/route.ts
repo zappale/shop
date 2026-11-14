@@ -29,7 +29,7 @@ function xmlResponse(body: string): Response {
 
 async function renderStatic(): Promise<Response> {
   const policies = await getShopPolicies().catch(() => []);
-  const entries = ["/", ...policies.map(({ handle }) => `/policies/${handle}`)]
+  const entries = ["/", "/support", ...policies.map(({ handle }) => `/policies/${handle}`)]
     .map((pathname) => `  <url><loc>${escapeXml(toAbsoluteUrl(pathname))}</loc></url>`)
     .join("\n");
   return xmlResponse(urlsetWrap(entries));

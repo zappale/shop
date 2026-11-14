@@ -65,10 +65,12 @@ export const shopConfig = {
       isEnabled: false,
     },
   },
+  support: {
+    customerAccountUrl: "https://shopify.com/81293934814/account",
+  },
   site: {
-    description:
-      "A Storefront Built on Vercel Shop. Agent-ready commerce, powered by Shopify, Next, and Eve.",
-    name: "Vercel Shop",
+    description: "Shop Jericho-Store and manage your orders with Shopify.",
+    name: "Jericho-Store",
     url: defaultUrl,
   },
 } satisfies ShopConfig;
