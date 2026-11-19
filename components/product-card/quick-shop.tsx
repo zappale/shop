@@ -3,13 +3,13 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import type { ValidProductSelectionResult } from "@shopify/hydrogen/react";
 import { PlusIcon, XIcon } from "lucide-react";
-import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { BuyButtons } from "@/components/product-detail/buy-buttons";
 import { ProductFormOptions, ProductFormPrice } from "@/components/product-detail/product-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Image } from "@/components/ui/image";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,21 +30,34 @@ interface QuickShopProps {
   handle: string;
   href: string;
   image: string | null;
+  initialProduct?: QuickShopProduct;
+  initialSelectedOptions?: SelectedOption[];
   label: string;
   title: string;
 }
 
-export function QuickShop({ handle, href, image, label, title }: QuickShopProps) {
+export function QuickShop({
+  handle,
+  href,
+  image,
+  initialProduct,
+  initialSelectedOptions,
+  label,
+  title,
+}: QuickShopProps) {
   const [open, setOpen] = useState(false);
-  const [product, setProduct] = useState<QuickShopProduct | null>(null);
+  const [loadedProduct, setLoadedProduct] = useState<QuickShopProduct | null>(null);
   const [status, setStatus] = useState<QuickShopStatus>("idle");
   const [cartHandoff, setCartHandoff] = useState(false);
-  const [imageUrl, setImageUrl] = useState(image);
-  const [confirmedVariant, setConfirmedVariant] = useState<ProductFormVariant>();
+  const [chosenVariant, setChosenVariant] = useState<ProductFormVariant>();
   const [resolvedForm, setResolvedForm] = useState<ProductFormInput | null>(null);
   const [selectionStatus, setSelectionStatus] = useState<QuickShopStatus>("idle");
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const selectionRequest = useRef<{ selectedOptions: SelectedOption[] } | null>(null);
+  const product = initialProduct ?? loadedProduct;
+  const confirmedVariant =
+    chosenVariant ?? product?.form.selectedOrFirstAvailableVariant ?? undefined;
+  const imageUrl = confirmedVariant?.image?.url ?? (product ? product.image : image);
 
   useEffect(
     () => () => {
@@ -68,8 +81,7 @@ export function QuickShop({ handle, href, image, label, title }: QuickShopProps)
       }
       const variant = loaded.form.selectedOrFirstAvailableVariant ?? undefined;
       setResolvedForm(loaded.form);
-      setConfirmedVariant(variant);
-      setImageUrl(variant?.image?.url ?? loaded.image);
+      setChosenVariant(variant);
       setSelectionStatus("idle");
       selectionRequest.current = null;
     } catch {
@@ -82,8 +94,7 @@ export function QuickShop({ handle, href, image, label, title }: QuickShopProps)
     setSelectionStatus("idle");
     if (!product) return;
     if (result.status === "resolved") {
-      setConfirmedVariant(result.selectedVariant);
-      setImageUrl(result.selectedVariant.image?.url ?? product.image);
+      setChosenVariant(result.selectedVariant);
     } else if (
       (resolvedForm ?? product.form).options.every((option) =>
         result.selectedOptions.some(({ name }) => name === option.name),
@@ -113,12 +124,11 @@ export function QuickShop({ handle, href, image, label, title }: QuickShopProps)
     if (product || status === "loading") return;
     setStatus("loading");
     try {
-      const loaded = await loadQuickShopProductAction(handle);
-      setProduct(loaded);
-      if (loaded) {
-        setConfirmedVariant(loaded.form.selectedOrFirstAvailableVariant ?? undefined);
-        setImageUrl(loaded.form.selectedOrFirstAvailableVariant?.image?.url ?? loaded.image);
-      }
+      const loaded = await loadQuickShopProductAction(
+        handle,
+        initialSelectedOptions?.length ? initialSelectedOptions : undefined,
+      );
+      setLoadedProduct(loaded);
       setStatus(loaded ? "idle" : "unavailable");
     } catch {
       setStatus("failed");
@@ -138,12 +148,7 @@ export function QuickShop({ handle, href, image, label, title }: QuickShopProps)
           selectionRequest.current = null;
           setSelectionStatus("idle");
           setResolvedForm(null);
-          setConfirmedVariant(product?.form.selectedOrFirstAvailableVariant ?? undefined);
-          setImageUrl(
-            product
-              ? (product.form.selectedOrFirstAvailableVariant?.image?.url ?? product.image)
-              : image,
-          );
+          setChosenVariant(undefined);
         }
       }}
       open={open}
@@ -152,7 +157,7 @@ export function QuickShop({ handle, href, image, label, title }: QuickShopProps)
         render={
           <button
             aria-label={`${label}: ${title}`}
-            className="absolute right-2.5 bottom-2.5 z-10 hidden size-9 cursor-pointer items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background lg:flex"
+            className="absolute right-2.5 bottom-2.5 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 lg:size-9"
             onClick={load}
             type="button"
           >
@@ -385,8 +390,9 @@ function QuickShopSkeleton() {
             {shopConfig.pdp.quantityPicker.isEnabled ? (
               <Skeleton className="h-12 w-32 shrink-0" />
             ) : null}
-            <Skeleton className="h-12 min-w-40 flex-1" />
+            <Skeleton className="h-12 min-w-36 flex-1" />
           </div>
+          <Skeleton className="h-12 w-full" />
           {shopConfig.pdp.buyWithShop.isEnabled ? <Skeleton className="h-12 w-full" /> : null}
         </div>
       </div>

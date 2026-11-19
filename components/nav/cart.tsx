@@ -1,5 +1,6 @@
 import { HandbagIcon } from "lucide-react";
 
+import { Link } from "@/components/ui/link";
 import { getCart } from "@/lib/cart/server";
 import { withFallback } from "@/lib/shopify/errors/server";
 
@@ -12,9 +13,13 @@ export async function CartIcon() {
 
 export function CartIconFallback() {
   return (
-    <span className="flex items-center justify-center gap-1.5 text-foreground">
+    <Link
+      className="flex items-center justify-center gap-1.5 text-foreground"
+      href="/cart"
+      prefetch={false}
+    >
       <HandbagIcon className="size-5" />
       <span className="sr-only">Cart</span>
-    </span>
+    </Link>
   );
 }

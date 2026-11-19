@@ -13,6 +13,7 @@ import { getReadonlyCustomerSessionManager } from "@/lib/auth/server";
 import { cartHandlers, createCustomerCartHandlers } from "@/lib/cart/request";
 import type { Cart, CartSeedData } from "@/lib/cart/types";
 import { shopConfig } from "@/lib/config";
+import { withFallback } from "@/lib/shopify/errors/server";
 import { createRequestStorefrontClient } from "@/lib/shopify/storefront/server";
 
 export async function getCartIdFromCookie(): Promise<string | undefined> {
@@ -65,6 +66,11 @@ export const seedCartData = cache(async (): Promise<CartSeedData> => {
 export async function getCart(): Promise<Cart | undefined> {
   const { cart } = await seedCartData();
   return cart ?? undefined;
+}
+
+export async function getCheckoutUrl(): Promise<string | null> {
+  const cart = await withFallback(getCart(), undefined);
+  return cart?.totalQuantity ? (cart.checkoutUrl ?? null) : null;
 }
 
 export async function getCartById(cartId: string): Promise<Cart | undefined> {

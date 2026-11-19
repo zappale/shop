@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { Suspense } from "react";
 
 import { ProductCard, ProductCardSkeleton } from "@/components/product-card/product-card";
+import { QuickBuyProvider } from "@/components/product-card/quick-buy";
 import { Link } from "@/components/ui/link";
 import { getSearchIndexProducts } from "@/lib/product/server";
 
@@ -14,7 +15,7 @@ export function ProductsGridSkeleton({ count, className }: ProductsGridSkeletonP
   return (
     <div className={cn("grid grid-cols-2 gap-5 lg:grid-cols-4", className)}>
       {Array.from({ length: count }, (_, index) => (
-        <ProductCardSkeleton key={index} />
+        <ProductCardSkeleton key={index} quickBuy />
       ))}
     </div>
   );
@@ -63,16 +64,18 @@ async function ProductsGridContent({
   });
   if (products.length === 0) return null;
   return (
-    <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-      {products.map((product, index) => (
-        <ProductCard
-          key={product.id}
-          loading={index < eagerCount ? "eager" : "lazy"}
-          product={product}
-          outOfStockText={outOfStockText}
-          quickShopText="Choose"
-        />
-      ))}
-    </div>
+    <QuickBuyProvider>
+      <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+        {products.map((product, index) => (
+          <ProductCard
+            key={product.id}
+            loading={index < eagerCount ? "eager" : "lazy"}
+            product={product}
+            outOfStockText={outOfStockText}
+            quickShopText="Choose"
+          />
+        ))}
+      </div>
+    </QuickBuyProvider>
   );
 }

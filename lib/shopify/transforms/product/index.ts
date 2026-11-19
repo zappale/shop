@@ -15,6 +15,7 @@ import type {
 import type {
   ShopifyBundleComponentVariant,
   ShopifyCategory,
+  ShopifyFilterableProductCard,
   ShopifyImage,
   ShopifyMediaNode,
   ShopifyOption,
@@ -187,10 +188,45 @@ function transformProductCard(
 }
 
 export function transformFilteredShopifyProductCard(
-  product: ShopifyProductCard,
+  product: ShopifyFilterableProductCard,
   selectedOptionValue?: string,
 ): ProductCard {
-  return transformProductCard(product, selectedOptionValue);
+  const card = transformProductCard(product, selectedOptionValue);
+  const variant = product.selectedOrFirstAvailableVariant;
+  if (
+    !product.availableForSale ||
+    product.isGiftCard ||
+    product.requiresSellingPlan ||
+    product.variantsCount?.count !== 1 ||
+    !variant?.availableForSale ||
+    variant.requiresComponents ||
+    variant.sellingPlanAllocations.nodes.length > 0 ||
+    variant.selectedOptions.length === 0 ||
+    product.options.length !== variant.selectedOptions.length ||
+    product.options.some(
+      ({ optionValues }) =>
+        optionValues.length !== 1 || optionValues[0].firstSelectableVariant?.id !== variant.id,
+    )
+  ) {
+    return card;
+  }
+
+  return {
+    ...card,
+    quickShopVariant: {
+      availableForSale: variant.availableForSale,
+      compareAtPrice: variant.compareAtPrice ?? undefined,
+      id: variant.id,
+      image: transformImage(variant.image),
+      price: variant.price,
+      product: { handle: product.handle, title: product.title },
+      requiresBundleConfiguration: false,
+      requiresSellingPlan: product.requiresSellingPlan,
+      selectedOptions: variant.selectedOptions,
+      sellingPlanAllocations: [],
+      title: variant.title,
+    },
+  };
 }
 
 export function transformShopifyProductCard(product: ShopifyProductCard): ProductCard {

@@ -10,21 +10,35 @@ import {
 } from "react";
 
 import { CartProvider } from "@/lib/cart/client";
+import type { CheckoutFallback } from "@/lib/cart/types";
 
 interface CartDrawerContextValue {
+  checkoutFallback: CheckoutFallback | null;
   isOverlayOpen: boolean;
-  openOverlay: () => void;
+  openOverlay: (view?: CartDrawerView) => void;
   setOverlayOpen: (open: boolean) => void;
 }
+
+type CartDrawerView = "cart" | CheckoutFallback;
 
 const CartDrawerContext = createContext<CartDrawerContextValue | null>(null);
 
 function CartDrawerProvider({ children }: { children: ReactNode }) {
-  const [isOverlayOpen, setOverlayOpen] = useState(false);
-  const openOverlay = useCallback(() => setOverlayOpen(true), []);
+  const [view, setView] = useState<CartDrawerView | null>(null);
+  const openOverlay = useCallback((nextView: CartDrawerView = "cart") => setView(nextView), []);
+  const setOverlayOpen = useCallback((open: boolean) => {
+    setView((current) => (open ? (current ?? "cart") : null));
+  }, []);
 
   return (
-    <CartDrawerContext.Provider value={{ isOverlayOpen, openOverlay, setOverlayOpen }}>
+    <CartDrawerContext.Provider
+      value={{
+        checkoutFallback: view === "cart" ? null : view,
+        isOverlayOpen: view !== null,
+        openOverlay,
+        setOverlayOpen,
+      }}
+    >
       {children}
     </CartDrawerContext.Provider>
   );

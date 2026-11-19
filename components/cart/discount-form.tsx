@@ -70,6 +70,7 @@ export function DiscountForm({ cart }: DiscountFormProps) {
           {...register("discount-apply")}
           type="submit"
           disabled={isPending || code.trim() === ""}
+          variant="outline"
         >
           {isPending ? (
             <>

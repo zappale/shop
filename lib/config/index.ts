@@ -40,7 +40,7 @@ export const shopConfig = {
       isEnabled: true,
     },
     buyWithShop: {
-      isEnabled: true,
+      isEnabled: false,
     },
     complementaryProducts: {
       isEnabled: true,
@@ -69,8 +69,8 @@ export const shopConfig = {
     customerAccountUrl: "https://shopify.com/81293934814/account",
   },
   site: {
-    description: "Shop Jericho-Store and manage your orders with Shopify.",
-    name: "Jericho-Store",
+    description: "Shop Zappale and manage your orders with Shopify.",
+    name: "Zappale",
     url: defaultUrl,
   },
 } satisfies ShopConfig;

@@ -26,10 +26,17 @@ export function CartLineForm({
       {...formProps({
         beforeSubmit: (event) => {
           const input = event.currentTarget.elements.namedItem("quantity");
-          if (input instanceof HTMLInputElement) {
-            input.value = String(
-              sanitizeQuantity(input.value, { max: maxQuantity, min: minQuantity }),
-            );
+          if (!(input instanceof HTMLInputElement)) return;
+
+          const draft = input.value.trim();
+          input.value = draft
+            ? String(sanitizeQuantity(draft, { max: maxQuantity, min: minQuantity }))
+            : input.defaultValue;
+          if (
+            event.nativeEvent.submitter?.getAttribute("value") === "set" &&
+            input.value === input.defaultValue
+          ) {
+            event.preventDefault();
           }
         },
       })}

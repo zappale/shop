@@ -2,13 +2,14 @@
 
 import type { CartLine as HydrogenCartLine } from "@shopify/hydrogen";
 import { MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import Image from "next/image";
 
+import { Image } from "@/components/ui/image";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
 import { useCart } from "@/lib/cart/client";
 import type { CartLine } from "@/lib/cart/types";
 import { formatPrice } from "@/lib/money";
+import { buildProductUrl } from "@/lib/product";
 
 import { CartLineForm } from "./line-form";
 import { CartWarnings } from "./warnings";
@@ -78,7 +79,9 @@ function CartLineItem({ item }: CartLineItemProps) {
     ? merchandise.selectedOptions.map((option) => option.value).join(" / ")
     : "";
   const lineName = variantLabel ? `${title}, ${variantLabel}` : title;
-  const href = merchandise?.product.handle ? `/products/${merchandise.product.handle}` : undefined;
+  const href = merchandise?.product.handle
+    ? buildProductUrl(merchandise.product.handle, merchandise.selectedOptions ?? [])
+    : undefined;
   const image = merchandise?.image;
   const imageContent = image?.url ? (
     <Image
@@ -106,43 +109,60 @@ function CartLineItem({ item }: CartLineItemProps) {
         <div className="relative size-18 shrink-0 self-start overflow-hidden">{imageContent}</div>
       )}
       <div className="grid min-h-18 min-w-0 flex-1 gap-2.5 pt-0.5">
-        <div className="grid gap-2.5">
-          <div className="grid gap-1">
-            {href ? (
-              <Link href={href} className="cursor-pointer transition-opacity hover:opacity-70">
-                <h3 className="line-clamp-1 text-sm font-medium text-foreground">{title}</h3>
-              </Link>
-            ) : (
-              <h3 className="line-clamp-1 text-sm font-medium text-foreground">{title}</h3>
-            )}
-            {variantLabel ? <p className="text-xs text-muted-foreground">{variantLabel}</p> : null}
-            {item.sellingPlanAllocation ? (
-              <p className="text-xs text-muted-foreground">
-                {item.sellingPlanAllocation.sellingPlan.name || "Subscription"}
-              </p>
+        <div className="flex justify-between gap-2.5">
+          <div className="grid min-w-0 gap-2.5">
+            <div className="grid gap-1">
+              {href ? (
+                <Link href={href} className="cursor-pointer transition-opacity hover:opacity-70">
+                  <h3 className="line-clamp-2 text-sm font-medium text-foreground">{title}</h3>
+                </Link>
+              ) : (
+                <h3 className="line-clamp-2 text-sm font-medium text-foreground">{title}</h3>
+              )}
+              {variantLabel ? (
+                <p className="text-xs text-muted-foreground">{variantLabel}</p>
+              ) : null}
+              {item.sellingPlanAllocation ? (
+                <p className="text-xs text-muted-foreground">
+                  {item.sellingPlanAllocation.sellingPlan.name || "Subscription"}
+                </p>
+              ) : null}
+            </div>
+            {components.length ? (
+              <div className="grid gap-1">
+                <p className="text-xs font-medium text-muted-foreground">Bundle Includes</p>
+                <ul className="grid gap-0.5">
+                  {components.map((component) => (
+                    <li
+                      key={component.id}
+                      className="flex items-center gap-1.5 text-xs text-muted-foreground"
+                    >
+                      <span className="truncate">
+                        {component.merchandise?.product.title || "Bundle item"}
+                      </span>
+                      {component.quantity > 1 ? <span>×{component.quantity}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
           </div>
-          {components.length ? (
-            <div className="grid gap-1">
-              <p className="text-xs font-medium text-muted-foreground">Bundle Includes</p>
-              <ul className="grid gap-0.5">
-                {components.map((component) => (
-                  <li
-                    key={component.id}
-                    className="flex items-center gap-1.5 text-xs text-muted-foreground"
-                  >
-                    <span className="truncate">
-                      {component.merchandise?.product.title || "Bundle item"}
-                    </span>
-                    {component.quantity > 1 ? <span>×{component.quantity}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+          <div className="grid shrink-0 gap-0.5 self-start text-right font-mono text-sm tabular-nums tracking-tight">
+            <span
+              className="font-medium text-foreground data-[pending=true]:text-muted-foreground"
+              data-pending={isCostPending || !currencyCode}
+            >
+              {isCostPending || !currencyCode ? "Updating…" : price(finalUnitPrice)}
+            </span>
+            {!isCostPending && currencyCode && originalUnitPrice > finalUnitPrice ? (
+              <span className="text-xs text-muted-foreground line-through">
+                {price(originalUnitPrice)}
+              </span>
+            ) : null}
+          </div>
         </div>
         <CartLineForm
-          className="flex items-center gap-1.5 self-end"
+          className="flex flex-wrap items-center gap-1.5 self-end"
           lineId={item.id}
           minQuantity={canRemove ? 0 : 1}
         >
@@ -150,14 +170,14 @@ function CartLineItem({ item }: CartLineItemProps) {
             <>
               <div
                 aria-label="Item quantity"
-                className="grid h-6 grid-cols-[1.75rem_1.5rem_1.75rem] rounded-full ring-1 ring-border ring-inset"
+                className="grid h-11 grid-cols-[2.75rem_2rem_2.75rem] rounded-full ring-1 ring-border ring-inset lg:h-8 lg:grid-cols-[2rem_1.5rem_2rem]"
                 role="group"
               >
                 <button
                   {...register("decrease")}
                   type="submit"
                   aria-label={`Decrease quantity: ${lineName}`}
-                  className="flex h-6 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-full cursor-pointer items-center justify-center rounded-full p-0 enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isOptimistic || !canUpdateQuantity || quantity <= 1}
                 >
                   <MinusIcon className="size-3 shrink-0" />
@@ -166,16 +186,21 @@ function CartLineItem({ item }: CartLineItemProps) {
                   key={quantity}
                   {...register("quantity", { interactive: true, value: quantity })}
                   aria-label={`Quantity: ${lineName}`}
-                  className="h-6 w-6 rounded-full bg-transparent text-center text-xs font-medium tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed"
+                  className="size-full min-w-0 rounded-full bg-transparent text-center text-base font-medium tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed lg:text-sm"
                   disabled={isOptimistic || !canUpdateQuantity}
+                  enterKeyHint="done"
                   max={99}
                   min={canRemove ? 0 : 1}
+                  onInvalid={(event) => {
+                    event.preventDefault();
+                    event.currentTarget.value = event.currentTarget.defaultValue;
+                  }}
                 />
                 <button
                   {...register("increase")}
                   type="submit"
                   aria-label={`Increase quantity: ${lineName}`}
-                  className="flex h-6 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-full cursor-pointer items-center justify-center rounded-full p-0 enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isOptimistic || !canUpdateQuantity || quantity >= 99}
                 >
                   <PlusIcon className="size-3 shrink-0" />
@@ -184,7 +209,7 @@ function CartLineItem({ item }: CartLineItemProps) {
               <button
                 {...register("remove")}
                 type="submit"
-                className="flex cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors enabled:hover:bg-accent enabled:hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 lg:size-8"
                 disabled={isOptimistic || !canRemove}
                 aria-label={`Remove item: ${lineName}`}
               >
@@ -194,19 +219,6 @@ function CartLineItem({ item }: CartLineItemProps) {
           )}
         </CartLineForm>
         <CartWarnings lineId={item.id} />
-      </div>
-      <div className="grid gap-0.5 self-start py-0.5 text-right font-mono text-sm tabular-nums tracking-tight">
-        <span
-          className="font-medium text-foreground data-[pending=true]:text-muted-foreground"
-          data-pending={isCostPending || !currencyCode}
-        >
-          {isCostPending || !currencyCode ? "Updating…" : price(finalUnitPrice)}
-        </span>
-        {!isCostPending && currencyCode && originalUnitPrice > finalUnitPrice ? (
-          <span className="text-xs text-muted-foreground line-through">
-            {price(originalUnitPrice)}
-          </span>
-        ) : null}
       </div>
     </li>
   );

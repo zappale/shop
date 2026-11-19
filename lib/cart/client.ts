@@ -1,15 +1,38 @@
 "use client";
 
+import { getCartId } from "@shopify/hydrogen";
 import { createCartComponents } from "@shopify/hydrogen/react";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { useAgentCartPending } from "@/lib/agent/cart/client";
 import { prepareCheckoutAction } from "@/lib/cart/action";
+import { shopConfig } from "@/lib/config";
 
+import { getCartProductQuantity } from "./index";
 import type { cartHandlers } from "./request";
+import type { Cart, CheckoutFallback } from "./types";
+
+const CHECKOUT_REUSE_WINDOW_MS = 5_000;
+const subscribeNoop = () => () => {};
 
 export const { CartProvider, useCart, useCartActions, useCartForm, useSuspenseCart } =
   createCartComponents<typeof cartHandlers>();
+
+export function useIsHydrated() {
+  return useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+}
 
 export function useCheckout() {
   const agentPending = useAgentCartPending();
@@ -30,10 +53,26 @@ export function useCheckout() {
   const checkoutErrorId = useId();
   const attempt = useRef<object | null>(null);
   const latestCartState = useRef(cartState);
+  const recentCart = useRef<{ confirmedAt: number; data: Cart } | null>(null);
   const isCheckoutDisabled = isUpdatingCart || isCheckingOut || !cart.lines.nodes.length;
 
   useLayoutEffect(() => {
+    const previous = latestCartState.current;
+    const { data: currentCart } = cartState;
     latestCartState.current = cartState;
+
+    // A settled Shopify mutation can supply the checkout URL for an immediate handoff.
+    if (isUpdatingCart || cartState.errors.lastUpdatedAt !== previous.errors.lastUpdatedAt) {
+      recentCart.current = null;
+    } else if (
+      (previous.pending.cost || previous.revalidating) &&
+      currentCart.checkoutUrl &&
+      currentCart.updatedAt &&
+      currentCart.updatedAt !== previous.data.updatedAt
+    ) {
+      recentCart.current = { confirmedAt: performance.now(), data: currentCart };
+    }
+
     if (attempt.current && isUpdatingCart) {
       attempt.current = null;
       setIsCheckingOut(false);
@@ -46,6 +85,7 @@ export function useCheckout() {
   useEffect(() => {
     const resetCheckout = () => {
       attempt.current = null;
+      recentCart.current = null;
       setIsCheckingOut(false);
       setCheckoutError(null);
     };
@@ -56,7 +96,7 @@ export function useCheckout() {
     };
   }, []);
 
-  async function handleCheckout() {
+  async function handleCheckout(freshCheckoutUrl?: string) {
     if (isCheckoutDisabled || attempt.current) return;
     const currentAttempt = {};
     attempt.current = currentAttempt;
@@ -64,7 +104,18 @@ export function useCheckout() {
     setIsCheckingOut(true);
 
     try {
-      const { checkoutUrl } = await prepareCheckoutAction();
+      const confirmed = recentCart.current;
+      const recentCheckoutUrl =
+        !shopConfig.auth.isEnabled &&
+        !freshCheckoutUrl &&
+        confirmed?.data === cart &&
+        performance.now() - confirmed.confirmedAt <= CHECKOUT_REUSE_WINDOW_MS &&
+        getCartId({ cookie: document.cookie }) === cart.id
+          ? cart.checkoutUrl
+          : null;
+      const checkoutUrl =
+        (!shopConfig.auth.isEnabled && (freshCheckoutUrl ?? recentCheckoutUrl)) ||
+        (await prepareCheckoutAction()).checkoutUrl;
       if (attempt.current !== currentAttempt) return;
       if (latestCartState.current.data !== cart) {
         setCheckoutError("Your cart changed. Please try checkout again.");
@@ -84,6 +135,8 @@ export function useCheckout() {
   }
 
   return {
+    cart,
+    cartErrorAt: cartState.errors.lastUpdatedAt,
     checkoutError,
     checkoutErrorId,
     handleCheckout,
@@ -91,4 +144,70 @@ export function useCheckout() {
     isCheckoutDisabled,
     isUpdatingCart,
   };
+}
+
+interface CheckoutAddition {
+  cartId: Cart["id"];
+  errorAt: number;
+  quantity: number;
+  sellingPlanId: string | null;
+  submitted: boolean;
+  variantId: string;
+}
+
+interface BuyNowOptions {
+  onReview: (fallback: CheckoutFallback) => void;
+  pending?: boolean;
+}
+
+export function useBuyNow({ onReview, pending = false }: BuyNowOptions) {
+  const { cart, cartErrorAt, checkoutError, handleCheckout, isCheckingOut, isUpdatingCart } =
+    useCheckout();
+  const [addition, setAddition] = useState<CheckoutAddition | null>(null);
+  const isBuyingNow = addition !== null || isCheckingOut;
+
+  function beginBuyNow(variantId: string, quantity: number, sellingPlanId: string | null = null) {
+    if (isBuyingNow || isUpdatingCart || pending) return false;
+    setAddition({
+      cartId: cart.id,
+      errorAt: cartErrorAt,
+      quantity: getCartProductQuantity(cart, variantId, sellingPlanId) + quantity,
+      sellingPlanId,
+      submitted: false,
+      variantId,
+    });
+    return true;
+  }
+
+  function markBuyNowSubmitted() {
+    setAddition((previous) => (previous ? { ...previous, submitted: true } : null));
+  }
+
+  const finishCheckout = useEffectEvent((purchase: CheckoutAddition) => {
+    setAddition(null);
+
+    // Hydrogen's submit callback has no result; verify the line after optimistic state settles.
+    if (
+      purchase.submitted &&
+      cartErrorAt === purchase.errorAt &&
+      (!purchase.cartId || purchase.cartId === cart.id) &&
+      getCartProductQuantity(cart, purchase.variantId, purchase.sellingPlanId) === purchase.quantity
+    ) {
+      void handleCheckout(cart.checkoutUrl ?? undefined);
+    } else {
+      onReview("checkout-review");
+    }
+  });
+
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- The SDK publishes settled cart state separately from form completion.
+    if (addition && !pending && !isUpdatingCart) finishCheckout(addition);
+  }, [addition, isUpdatingCart, pending]);
+
+  const reviewFailedCheckout = useEffectEvent(() => onReview("checkout-retry"));
+  useEffect(() => {
+    if (checkoutError) reviewFailedCheckout();
+  }, [checkoutError]);
+
+  return { beginBuyNow, cart, isBuyingNow, isUpdatingCart, markBuyNowSubmitted };
 }

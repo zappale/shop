@@ -3,6 +3,7 @@
 import { HandbagIcon } from "lucide-react";
 
 import { useCartDrawer } from "@/components/cart/context";
+import { Link } from "@/components/ui/link";
 import { useCart } from "@/lib/cart/client";
 
 interface CartIconClientProps {
@@ -19,10 +20,14 @@ export function CartIconClient({ cartLabel, initialCart }: CartIconClientProps) 
   const { openOverlay } = useCartDrawer();
 
   return (
-    <button
-      onClick={openOverlay}
+    <Link
       className="flex cursor-pointer items-center justify-center gap-1.5 text-foreground hover:text-foreground/80 transition-colors"
-      type="button"
+      href="/cart"
+      onNavigate={(event) => {
+        event.preventDefault();
+        openOverlay();
+      }}
+      prefetch={false}
     >
       <span className="relative">
         <HandbagIcon className="size-5" />
@@ -33,6 +38,6 @@ export function CartIconClient({ cartLabel, initialCart }: CartIconClientProps) 
         )}
       </span>
       <span className="sr-only">{cartLabel}</span>
-    </button>
+    </Link>
   );
 }

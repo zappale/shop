@@ -1,11 +1,10 @@
 "use client";
 
 import { cn } from "cn";
-import Image, { getImageProps } from "next/image";
 import { type ReactNode, useEffect, useState } from "react";
-import { preload } from "react-dom";
 
 import { AutoPlayVideo } from "@/components/ui/auto-play-video";
+import { Image } from "@/components/ui/image";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import type { Image as ImageType, Video } from "@/lib/media/types";
 
@@ -26,27 +25,6 @@ function mediaKey(item: MediaItem) {
 const LCP_IMAGE_PROPS = { fetchPriority: "high", loading: "eager", preload: true } as const;
 
 const LAZY_IMAGE_PROPS = { loading: "lazy" } as const;
-
-// Tailwind `lg`, where the 2x2 grid replaces the carousel.
-const DESKTOP_MEDIA = "(min-width: 1024px)";
-// The 2x2 grid is above the fold, so desktop preloads every tile while the lazy <img> keeps mobile from fetching them.
-const DESKTOP_GRID_PRELOAD_COUNT = 4;
-
-// The preload must share the <img>'s srcset and sizes, or the browser downloads the tile twice.
-function preloadDesktopGridImage(image: ImageType) {
-  const { props } = getImageProps({
-    src: image.url,
-    alt: "",
-    fill: true,
-    sizes: "100vw",
-  });
-  preload(props.src, {
-    as: "image",
-    imageSrcSet: props.srcSet,
-    imageSizes: props.sizes,
-    media: DESKTOP_MEDIA,
-  });
-}
 
 function MediaImage({
   item,
@@ -239,15 +217,6 @@ function Grid({
   interactive?: boolean;
   children?: ReactNode;
 }) {
-  // The color slot (children) occupies the first tile when present.
-  const firstTileOffset = hasColorSlot ? 1 : 0;
-  for (const [idx, item] of mediaItems.entries()) {
-    const tile = idx + firstTileOffset;
-    if (tile >= DESKTOP_GRID_PRELOAD_COUNT) break;
-    // Tile 0 is the LCP image and already preloaded via next/image's `preload` prop.
-    if (tile > 0 && item.type === "image") preloadDesktopGridImage(item.image);
-  }
-
   const grid = (
     <div className="grid grid-cols-2 gap-2.5">
       {children}

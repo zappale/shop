@@ -76,7 +76,7 @@ export function ProductDetailSection({
           { name: product.title, path: `/products/${product.handle}` },
         ]}
       />
-      <div className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
+      <div className="grid gap-5 lg:grid-cols-10 lg:items-start">
         <ProductMediaArea product={product} selectedOptionsPromise={selectedOptionsPromise} />
         <ProductInfoArea product={product} variantPromise={variantPromise} />
       </div>
@@ -173,7 +173,7 @@ function ProductInfoArea({
   return (
     <div className="grid gap-10 lg:sticky lg:top-20 lg:col-span-4">
       <div
-        className="grid data-[uniform-price=true]:gap-10"
+        className="grid data-[uniform-price=true]:gap-5 lg:data-[uniform-price=true]:gap-10"
         data-uniform-price={product.hasUniformPricing}
       >
         <div data-slot="product-info-header">
@@ -406,9 +406,12 @@ function BuyButtonsFallback({
       ) : null}
       <div className="flex flex-wrap gap-2.5">
         {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
-        <div className="flex h-12 min-w-40 flex-1 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground">
-          {showLabel ? (allInStock ? "Add to Cart" : "Out of Stock") : null}
+        <div className="flex h-12 min-w-36 flex-1 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground opacity-50">
+          Buy now
         </div>
+      </div>
+      <div className="flex h-12 items-center justify-center rounded-lg border border-border bg-background text-sm font-medium">
+        {showLabel ? (allInStock ? "Add to Cart" : "Out of Stock") : null}
       </div>
       {shopConfig.pdp.buyWithShop.isEnabled && !selectedPlan && !variant?.requiresSellingPlan ? (
         <div
@@ -426,7 +429,7 @@ function BuyButtonsFallback({
 
 export function ProductDetailSkeleton() {
   return (
-    <div aria-busy="true" className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
+    <div aria-busy="true" className="grid gap-5 lg:grid-cols-10 lg:items-start">
       <div className="lg:col-span-6">
         {/* Media blocks stay static; a pulsing skeleton in the LCP slot flashes harder than an empty image canvas. */}
         <div className="grid gap-5 lg:hidden">
@@ -441,7 +444,7 @@ export function ProductDetailSkeleton() {
         </div>
       </div>
       <div className="grid gap-10 lg:sticky lg:top-20 lg:col-span-4">
-        <div className="grid gap-10">
+        <div className="grid gap-5 lg:gap-10">
           <div>
             <Skeleton className="h-9 w-3/4" />
             <Skeleton className="h-7 w-24" />
@@ -461,8 +464,9 @@ export function ProductDetailSkeleton() {
             <div className="grid gap-2.5">
               <div className="flex flex-wrap gap-2.5">
                 {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
-                <Skeleton className="h-12 min-w-40 flex-1" />
+                <Skeleton className="h-12 min-w-36 flex-1" />
               </div>
+              <Skeleton className="h-12 w-full" />
               {shopConfig.pdp.buyWithShop.isEnabled ? <Skeleton className="h-12 w-full" /> : null}
             </div>
           </div>

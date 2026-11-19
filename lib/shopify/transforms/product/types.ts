@@ -32,6 +32,6 @@ export type ShopifyOptionValueSwatch = ShopifyOption["optionValues"][number]["sw
 export type ShopifyMediaNode = ShopifyProduct["media"]["edges"][number]["node"];
 
 type ShopifyBaseProductCard = ResultOf<typeof PRODUCT_CARD_FRAGMENT>;
-type ShopifyFilterableProductCard = ResultOf<typeof FILTERABLE_PRODUCT_CARD_FRAGMENT>;
+export type ShopifyFilterableProductCard = ResultOf<typeof FILTERABLE_PRODUCT_CARD_FRAGMENT>;
 export type ShopifyProductCard = ShopifyBaseProductCard &
   Partial<Pick<ShopifyFilterableProductCard, "options">>;

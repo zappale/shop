@@ -65,6 +65,7 @@ export interface ProductCard {
   isGiftCard: boolean;
   maxPrice: Money;
   price: Money;
+  quickShopVariant?: ProductFormVariant;
   title: string;
   vendor?: string;
 }

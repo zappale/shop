@@ -1,9 +1,9 @@
 import { cn } from "cn";
-import Image from "next/image";
 import type { ComponentProps, ReactNode } from "react";
 
 import { DiscountBadge } from "@/components/product/discount-badge";
 import { Price } from "@/components/product/price";
+import { Image } from "@/components/ui/image";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { getDiscountPercent } from "@/lib/product";
 
@@ -158,7 +158,7 @@ function ProductCardPrice({
   );
 }
 
-function ProductCardSkeleton({ className }: { className?: string }) {
+function ProductCardSkeleton({ className, quickBuy }: { className?: string; quickBuy?: boolean }) {
   return (
     <div
       data-slot="product-card-skeleton"
@@ -169,6 +169,7 @@ function ProductCardSkeleton({ className }: { className?: string }) {
         <div className="h-4 w-full bg-accent animate-pulse" />
         <div className="h-4 w-12 bg-accent animate-pulse" />
       </div>
+      {quickBuy ? <div className="h-11 w-full animate-pulse rounded-lg bg-accent" /> : null}
     </div>
   );
 }

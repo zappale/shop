@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { toProductFormInput } from "@/lib/product";
 import { getProduct } from "@/lib/product/server";
-import type { QuickShopProduct, SelectedOption } from "@/lib/product/types";
+import type { ProductVariant, QuickShopProduct, SelectedOption } from "@/lib/product/types";
 import { fetchProductVariant } from "@/lib/shopify/operations/products/server";
 
 const QUICK_SHOP_INPUT = z.strictObject({
@@ -12,7 +12,15 @@ const QUICK_SHOP_INPUT = z.strictObject({
   selectedOptions: z.array(z.strictObject({ name: z.string(), value: z.string() })).optional(),
 });
 
-// Purchase data loads on intent so catalog grids do not carry every product's variants.
+function matchesOptions(variant: ProductVariant | undefined, options: SelectedOption[]) {
+  return (
+    variant?.selectedOptions.length === options.length &&
+    options.every(({ name, value }) =>
+      variant.selectedOptions.some((option) => option.name === name && option.value === value),
+    )
+  );
+}
+
 export async function loadQuickShopProductAction(
   handle: string,
   selectedOptions?: SelectedOption[],
@@ -41,22 +49,13 @@ export async function loadQuickShopProductAction(
       if (!matchedValue) return null;
       canonicalOptions.push({ name: option.name, value: matchedValue.name });
     }
-    const resolvedVariant = await fetchProductVariant({
-      handle: input.handle,
-      selectedOptions: canonicalOptions,
-    });
-    if (
-      !resolvedVariant ||
-      canonicalOptions.some(
-        ({ name, value }) =>
-          !resolvedVariant.selectedOptions.some(
-            (option) => option.name === name && option.value === value,
-          ),
-      )
-    ) {
-      return null;
+    if (!matchesOptions(variant, canonicalOptions)) {
+      variant = await fetchProductVariant({
+        handle: input.handle,
+        selectedOptions: canonicalOptions,
+      });
+      if (!matchesOptions(variant, canonicalOptions)) return null;
     }
-    variant = resolvedVariant;
   }
 
   return {

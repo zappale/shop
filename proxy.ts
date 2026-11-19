@@ -15,7 +15,7 @@ import {
   getCustomerRequestOrigin,
   getHydrogenCustomerSession,
 } from "@/lib/auth/request";
-import { cartHandlers, createCustomerCartHandlers } from "@/lib/cart/request";
+import { buyNowHandlers, cartHandlers, createCustomerCartHandlers } from "@/lib/cart/request";
 import { getRefinedCollectionPath, isRefinedCollectionPath } from "@/lib/collections";
 import { shopConfig } from "@/lib/config";
 import { getMarkdownRewritePath } from "@/lib/markdown/representation";
@@ -51,7 +51,10 @@ export async function proxy(request: NextRequest): Promise<Response> {
         handlers: customerHandlers(customerSession, isAuthPath),
         sessionManager: createCustomerSessionManager(request),
       })
-    : handleShopifyRoutes({ ...routeOptions, handlers: [cartHandlers, predictiveSearchHandlers] });
+    : handleShopifyRoutes({
+        ...routeOptions,
+        handlers: [cartHandlers, buyNowHandlers, predictiveSearchHandlers],
+      });
   if (shopifyRoute) return shopifyRoute;
   if (isRefinedCollectionPath(pathname)) return new Response("Not Found", { status: 404 });
 

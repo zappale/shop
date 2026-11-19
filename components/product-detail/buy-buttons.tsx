@@ -7,6 +7,9 @@ import { useEffect, useId, useState } from "react";
 
 import { useCartDrawer } from "@/components/cart/context";
 import { Button } from "@/components/ui/button";
+import { BUY_NOW_PATH } from "@/lib/cart";
+import { useBuyNow, useIsHydrated } from "@/lib/cart/client";
+import { shopConfig } from "@/lib/config";
 import { formatPrice } from "@/lib/money";
 import type { Money } from "@/lib/money/types";
 import { getProductPurchaseOptions } from "@/lib/product";
@@ -33,16 +36,25 @@ export function BuyButtons({
   const { formProps, pending, register, selectedVariant: storeVariant } = useProductForm();
   const selectedVariant = storeVariant ?? fallbackVariant;
   const isSelectionUnresolved = !storeVariant;
-  const [isBuyingNow, setIsBuyingNow] = useState(false);
+  const isHydrated = useIsHydrated();
+  const { openOverlay } = useCartDrawer();
+  const { beginBuyNow, cart, isBuyingNow, isUpdatingCart, markBuyNowSubmitted } = useBuyNow({
+    onReview: (fallback) => {
+      onAddToCart?.();
+      openOverlay(fallback);
+    },
+    pending,
+  });
+  const [isStartingShopPay, setIsStartingShopPay] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [purchaseOption, setPurchaseOption] = useState("");
   const { plans, selectedPlan } = getProductPurchaseOptions(selectedVariant, purchaseOption);
   const missingRequiredPlan = Boolean(selectedVariant?.requiresSellingPlan && !selectedPlan);
-  const { openOverlay } = useCartDrawer();
+  const isPurchasePending = pending || isBuyingNow || isStartingShopPay;
 
   useEffect(() => {
     const handlePageShow = (e: PageTransitionEvent) => {
-      if (e.persisted) setIsBuyingNow(false);
+      if (e.persisted) setIsStartingShopPay(false);
     };
     window.addEventListener("pageshow", handlePageShow);
     return () => window.removeEventListener("pageshow", handlePageShow);
@@ -52,41 +64,53 @@ export function BuyButtons({
   }
   const requiresBundleConfiguration = selectedVariant.requiresBundleConfiguration;
   const isOutOfStock = !selectedVariant.availableForSale;
-  // Keep href while buying: removing it during the click cancels the anchor's navigation.
-  const buyNowUrl = getShopPayButtonUrl({
-    disabled: isSelectionUnresolved || isOutOfStock || requiresBundleConfiguration || pending,
-    variants: [{ id: selectedVariant.id, quantity }],
-  });
+  const canAdd =
+    !isSelectionUnresolved && !isOutOfStock && !requiresBundleConfiguration && !missingRequiredPlan;
+  const canCheckoutNatively =
+    canAdd && !isHydrated && !shopConfig.auth.isEnabled && plans.length === 0;
+  const shopPayUrl = buyWithShop
+    ? getShopPayButtonUrl({
+        disabled: !canAdd || pending || isBuyingNow || isUpdatingCart,
+        variants: [{ id: selectedVariant.id, quantity }],
+      })
+    : null;
   const getButtonText = () => {
-    if (pending) return "Adding to Cart...";
-    if (isSelectionUnresolved) return "Add to Cart";
+    if (pending && !isBuyingNow) return "Adding to cart…";
+    if (isSelectionUnresolved) return "Select options";
     if (requiresBundleConfiguration) return "Choose bundle items";
     if (missingRequiredPlan) return "Subscription unavailable";
     if (isOutOfStock) return "Out of Stock";
     return "Add to Cart";
   };
+  const purchaseForm = formProps({
+    afterSubmit: markBuyNowSubmitted,
+    beforeSubmit: (event) => {
+      if (!canAdd || isPurchasePending) {
+        event.preventDefault();
+        return;
+      }
+      if (event.nativeEvent.submitter?.getAttribute("name") === "buy-now") {
+        if (!beginBuyNow(selectedVariant.id, quantity, selectedPlan?.sellingPlan.id)) {
+          event.preventDefault();
+        }
+        return;
+      }
+      onAddToCart?.();
+      openOverlay();
+    },
+  });
   return (
     <form
-      {...formProps({
-        beforeSubmit: (event) => {
-          if (
-            isSelectionUnresolved ||
-            isOutOfStock ||
-            requiresBundleConfiguration ||
-            missingRequiredPlan ||
-            pending
-          ) {
-            event.preventDefault();
-            return;
-          }
-          onAddToCart?.();
-          openOverlay();
-        },
-      })}
+      {...purchaseForm}
       className="grid gap-2.5"
+      onSubmit={(event) => {
+        if (canCheckoutNatively && event.nativeEvent.submitter?.getAttribute("name") === "buy-now")
+          return;
+        purchaseForm.onSubmit?.(event);
+      }}
     >
       <PurchaseOptions
-        disabled={pending || isSelectionUnresolved}
+        disabled={isPurchasePending || isSelectionUnresolved}
         onSelect={setPurchaseOption}
         plans={plans}
         price={selectedVariant.price}
@@ -107,7 +131,7 @@ export function BuyButtons({
               type="button"
               aria-label="Decrease quantity"
               className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={quantity === 1}
+              disabled={quantity === 1 || isPurchasePending}
               onClick={() => setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))}
             >
               <MinusIcon className="size-4 shrink-0" />
@@ -123,7 +147,7 @@ export function BuyButtons({
               type="button"
               aria-label="Increase quantity"
               className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={quantity === 99}
+              disabled={quantity === 99 || isPurchasePending}
               onClick={() => setQuantity((currentQuantity) => Math.min(99, currentQuantity + 1))}
             >
               <PlusIcon className="size-4 shrink-0" />
@@ -131,42 +155,51 @@ export function BuyButtons({
           </div>
         ) : null}
         <Button
-          {...register("addToCart", {})}
-          data-selection-unresolved={isSelectionUnresolved && !pending}
-          disabled={
-            isSelectionUnresolved ||
-            isOutOfStock ||
-            requiresBundleConfiguration ||
-            missingRequiredPlan ||
-            pending
-          }
-          className="h-12 min-w-40 flex-1 justify-center data-[selection-unresolved=true]:disabled:opacity-100"
+          aria-busy={isBuyingNow || undefined}
+          className="h-12 min-w-36 flex-1 px-3"
+          disabled={!canAdd || isPurchasePending || (!canCheckoutNatively && isUpdatingCart)}
+          formAction={canCheckoutNatively ? BUY_NOW_PATH : undefined}
+          name="buy-now"
+          type="submit"
         >
-          {getButtonText()}
+          {isBuyingNow ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+          {isBuyingNow
+            ? "Opening checkout…"
+            : canCheckoutNatively || cart.totalQuantity > 0
+              ? "Add and check out"
+              : "Buy now"}
         </Button>
       </div>
+      <Button
+        {...register("addToCart", {})}
+        className="h-12 w-full"
+        disabled={!canAdd || isPurchasePending}
+        variant="outline"
+      >
+        {getButtonText()}
+      </Button>
       {buyWithShop && !selectedPlan && !selectedVariant.requiresSellingPlan ? (
         <a
-          aria-busy={isBuyingNow || undefined}
-          aria-disabled={buyNowUrl ? undefined : true}
+          aria-busy={isStartingShopPay || undefined}
+          aria-disabled={shopPayUrl ? undefined : true}
           aria-label="Buy with Shop Pay"
           className={cn(
             "flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-shop px-4 text-white transition-colors hover:bg-shop/85 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
             !availableForSale && "invisible",
           )}
           data-selection-unresolved={isSelectionUnresolved}
-          href={buyNowUrl ?? undefined}
+          href={shopPayUrl ?? undefined}
           onClick={(event) => {
-            if (!buyNowUrl || isBuyingNow) {
+            if (!shopPayUrl || isStartingShopPay) {
               event.preventDefault();
               return;
             }
-            setIsBuyingNow(true);
+            setIsStartingShopPay(true);
           }}
           rel="nofollow"
         >
-          {isBuyingNow ? (
-            <Loader2 className="size-4 animate-spin" />
+          {isStartingShopPay ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
           ) : (
             <>
               <span className="sr-only">Buy with</span>

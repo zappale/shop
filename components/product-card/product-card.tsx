@@ -1,6 +1,6 @@
 import { Link } from "@/components/ui/link";
 import { buildProductUrl } from "@/lib/product";
-import type { ProductCard as ProductCardType } from "@/lib/product/types";
+import type { ProductCard as ProductCardType, QuickShopProduct } from "@/lib/product/types";
 
 import {
   ProductCardContent,
@@ -11,6 +11,7 @@ import {
   ProductCardSkeleton,
   ProductCardTitle,
 } from "./components";
+import { QuickBuy } from "./quick-buy";
 import { QuickShop } from "./quick-shop";
 
 export interface ProductCardProps {
@@ -20,9 +21,36 @@ export interface ProductCardProps {
   quickShopText?: string;
 }
 
+function getInitialQuickShopProduct(product: ProductCardType): QuickShopProduct | undefined {
+  const variant = product.quickShopVariant;
+  if (!variant) return undefined;
+
+  return {
+    availableForSale: product.availableForSale,
+    form: {
+      adjacentVariants: [],
+      handle: product.handle,
+      id: product.id,
+      options: variant.selectedOptions.map(({ name, value }) => ({
+        name,
+        optionValues: [{ firstSelectableVariant: null, name: value }],
+      })),
+      selectedOrFirstAvailableVariant: variant,
+      title: product.title,
+      vendor: product.vendor,
+    },
+    hasOptions: false,
+    image: product.featuredImage?.url ?? null,
+    title: product.title,
+  };
+}
+
 export function ProductCard({ loading, outOfStockText, product, quickShopText }: ProductCardProps) {
   const href = buildProductUrl(product.handle, product.defaultVariantSelectedOptions ?? []);
-  // The link is stretched rather than wrapping the card so Quick Shop isn't a button inside an anchor.
+  const quickShopLabel =
+    product.availableForSale && !product.isGiftCard ? quickShopText : undefined;
+  const initialQuickShopProduct = quickShopLabel ? getInitialQuickShopProduct(product) : undefined;
+  // The stretched link leaves the card's purchase controls outside the anchor.
   return (
     <ProductCardRoot>
       <ProductCardImageContainer>
@@ -35,12 +63,15 @@ export function ProductCard({ loading, outOfStockText, product, quickShopText }:
           outOfStockText={outOfStockText}
           width={product.featuredImage?.width}
         >
-          {quickShopText && product.availableForSale && !product.isGiftCard ? (
+          {quickShopLabel ? (
             <QuickShop
+              key={href}
               handle={product.handle}
               href={href}
               image={product.featuredImage?.url ?? null}
-              label={quickShopText}
+              initialProduct={initialQuickShopProduct}
+              initialSelectedOptions={product.defaultVariantSelectedOptions}
+              label={quickShopLabel}
               title={product.title}
             />
           ) : null}
@@ -58,6 +89,14 @@ export function ProductCard({ loading, outOfStockText, product, quickShopText }:
             compareAtAmount={product.compareAtPrice?.amount}
             compareAtCurrencyCode={product.compareAtPrice?.currencyCode}
           />
+          {initialQuickShopProduct && product.quickShopVariant ? (
+            <QuickBuy
+              key={product.quickShopVariant.id}
+              product={initialQuickShopProduct.form}
+              title={product.title}
+              variantId={product.quickShopVariant.id}
+            />
+          ) : null}
         </ProductCardContent>
       </ProductCardImageContainer>
     </ProductCardRoot>

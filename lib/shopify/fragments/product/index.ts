@@ -183,6 +183,37 @@ export const FILTERABLE_PRODUCT_CARD_FRAGMENT = gql(
   `#graphql
   fragment FilterableProductCardFields on Product {
     ...ProductCardFields
+    requiresSellingPlan
+    variantsCount {
+      count
+    }
+    selectedOrFirstAvailableVariant {
+      id
+      title
+      availableForSale
+      requiresComponents
+      price {
+        amount
+        currencyCode
+      }
+      compareAtPrice {
+        amount
+        currencyCode
+      }
+      image {
+        url
+        altText
+        width
+        height
+      }
+      sellingPlanAllocations(first: 1) {
+        nodes {
+          sellingPlan {
+            id
+          }
+        }
+      }
+    }
     options {
       name
       optionValues {
@@ -196,6 +227,7 @@ export const FILTERABLE_PRODUCT_CARD_FRAGMENT = gql(
           }
         }
         firstSelectableVariant {
+          id
           image {
             url
         altText

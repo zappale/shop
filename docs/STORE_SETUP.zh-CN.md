@@ -1,4 +1,4 @@
-# Jericho-Store 开发与上线清单
+# Zappale 开发与上线清单
 
 ## 当前结构
 
@@ -43,11 +43,13 @@
 - Dependencies match the lockfile. Typecheck, scoped lint and production build pass (63 pages). Full-project lint is blocked by unrelated resume/portfolio/node_modules, which is preserved.
 - Browser verified: homepage (8 products), default catalog (20), images, support page, product details, cart add/remove, hosted Shopify account login entry, and Go to Checkout reaching the Shopify-hosted zappale.com checkout with the correct $29.99 product.
 - Product results and facets explicitly use unavailableProducts: LAST, preserving Shopify's unavailable-last ordering. Exact-query API comparisons and browser regression checks were run; no new test files or dependencies were added.
-- Local image optimization is disabled only in development to handle private-IP CDN resolution by the local proxy. Production optimization/security protections remain unchanged.
+- The production storefront serves Shopify images directly from Shopify CDN with the responsive `next/image` widths of 1320 and 1920 pixels. A local production build returned WebP for all 20 catalog images. The product gallery preloads its primary image.
 - Resolved Shopify-side availability: shipping had migrated to Markets but the US market was set to no shipping. Legacy delivery-profile rates existed but were not applied in the new market configuration.
 - Authorized online change: US market now has active Standard shipping for all products from the existing location, USD 5.99 below USD 50 and free at USD 50 or above, matching the verified previous general-profile terms. No delivery-time promise was added (None). Geography, inventory quantities, payment configuration and product prices were not changed.
 - After saving: Storefront US context reports all 20 published products available; the existing Hydrogen cart handler accepts one item with no warnings/errors. Browser checkout navigation succeeds. The browser test line was removed and the cart is empty. A separate anonymous API test cart was created; no orders or payments were submitted.
-- Checkout visibly uses Test Payment Gateway. Live payment configuration needs merchant review before launch. No customer address/email/card information was entered; address-specific shipping quotes and actual payment/order/refund flows were not tested.
+- Shopify checkout uses the one-page layout and allows guest checkout. Customers enter an email and first and last names. The shipping phone number and address line 2 are optional. The company name field is hidden.
+- The hosted checkout was tested with a public New York address in ZIP code 10018. Standard shipping was USD 5.99 on a USD 49.98 subtotal and free on a USD 54.98 subtotal. The checkout totals were USD 55.97 and USD 54.98, respectively. The test cart was restored to empty.
+- Shopify offers Test Payment Gateway and PayPal at checkout. Live payment, order confirmation, and refunds still need merchant validation. Signed-out visitors reach Shopify's store password page.
 - Remaining: real return policy and self-service return rules, authenticated customer order/return acceptance, production deployment/domain and cache webhook setup. This is not a full launch acceptance.
 - If the normal pnpm shim fails, invoke its installed JS launcher with the installed Node 24 executable:
 

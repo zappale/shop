@@ -1,6 +1,7 @@
 import { type ReactNode, Suspense } from "react";
 
 import { ProductCard } from "@/components/product-card/product-card";
+import { QuickBuyProvider } from "@/components/product-card/quick-buy";
 import { ProductsGridSkeleton } from "@/components/product/products-grid";
 import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { BrowseResults, BrowseState, SortValue } from "@/lib/collections/types";
@@ -80,21 +81,22 @@ function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
     );
   }
   return (
-    <InfiniteProductGrid
-      key={`${JSON.stringify(source)}?${dataSearch}`}
-      initialPageInfo={pageInfo}
-      initialProductIds={products.map((product) => product.id)}
-      source={source}
-    >
-      {products.map((product, index) => (
-        <ProductCard
-          key={product.id}
-          loading={index < 5 ? "eager" : "lazy"}
-          product={product}
-          outOfStockText="Out of Stock"
-          quickShopText="Choose"
-        />
-      ))}
-    </InfiniteProductGrid>
+    <QuickBuyProvider key={`${JSON.stringify(source)}?${dataSearch}`}>
+      <InfiniteProductGrid
+        initialPageInfo={pageInfo}
+        initialProductIds={products.map((product) => product.id)}
+        source={source}
+      >
+        {products.map((product, index) => (
+          <ProductCard
+            key={product.id}
+            loading={index < 5 ? "eager" : "lazy"}
+            product={product}
+            outOfStockText="Out of Stock"
+            quickShopText="Choose"
+          />
+        ))}
+      </InfiniteProductGrid>
+    </QuickBuyProvider>
   );
 }
