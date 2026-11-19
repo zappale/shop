@@ -163,7 +163,7 @@ function CartLineItem({ item }: CartLineItemProps) {
           </div>
         </div>
         <CartLineForm
-          className="flex flex-wrap items-center gap-1.5 self-end"
+          className="flex flex-wrap items-center gap-x-5 gap-y-2 self-end lg:gap-1.5"
           lineId={item.id}
           minQuantity={canRemove ? 0 : 1}
         >

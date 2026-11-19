@@ -21,7 +21,11 @@ export function MobileMenu({ items }: { items: MenuItem[] }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <button type="button" className="md:hidden -ml-2 p-2" aria-label="Menu">
+          <button
+            type="button"
+            className="-ml-2 flex size-11 cursor-pointer items-center justify-center md:hidden"
+            aria-label="Menu"
+          >
             <Menu className="size-5" />
           </button>
         }
@@ -49,7 +53,7 @@ function MobileMenuList({ items, onLinkClick }: { items: MenuItem[]; onLinkClick
             <MenuLink
               url={item.url}
               onClick={onLinkClick}
-              className="text-base transition-colors hover:text-muted-foreground"
+              className="flex min-h-11 items-center text-base transition-colors hover:text-muted-foreground"
             >
               {item.title}
             </MenuLink>

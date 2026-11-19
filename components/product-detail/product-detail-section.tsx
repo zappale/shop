@@ -433,10 +433,7 @@ export function ProductDetailSkeleton() {
     <div aria-busy="true" className="grid gap-5 lg:grid-cols-10 lg:items-start">
       <div className="lg:col-span-6">
         {/* Media blocks stay static; a pulsing skeleton in the LCP slot flashes harder than an empty image canvas. */}
-        <div className="grid gap-5 lg:hidden">
-          <div className="-mx-5 aspect-square w-[calc(100%+2.5rem)] bg-accent" />
-          <div aria-hidden="true" className="h-1.5" />
-        </div>
+        <div className="-mx-5 aspect-square w-[calc(100%+2.5rem)] bg-accent lg:hidden" />
         <div className="hidden grid-cols-2 gap-2.5 lg:grid">
           <div className="aspect-square w-full bg-accent" />
           <div className="aspect-square w-full bg-accent" />

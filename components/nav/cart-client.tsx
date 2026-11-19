@@ -21,7 +21,7 @@ export function CartIconClient({ cartLabel, initialCart }: CartIconClientProps) 
 
   return (
     <Link
-      className="flex cursor-pointer items-center justify-center gap-1.5 text-foreground hover:text-foreground/80 transition-colors"
+      className="flex cursor-pointer items-center justify-center gap-1.5 max-md:size-11 text-foreground hover:text-foreground/80 transition-colors"
       href="/cart"
       onNavigate={(event) => {
         event.preventDefault();

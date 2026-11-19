@@ -14,7 +14,7 @@ export async function CartIcon() {
 export function CartIconFallback() {
   return (
     <Link
-      className="flex items-center justify-center gap-1.5 text-foreground"
+      className="flex items-center justify-center gap-1.5 max-md:size-11 text-foreground"
       href="/cart"
       prefetch={false}
     >

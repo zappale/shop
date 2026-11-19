@@ -36,6 +36,7 @@ interface ProductCardImageProps {
   children?: ReactNode;
   className?: string;
   height?: number;
+  fetchPriority?: "high";
   loading?: "eager" | "lazy";
   outOfStock?: boolean;
   outOfStockText?: string;
@@ -48,6 +49,7 @@ function ProductCardImage({
   children,
   className,
   height,
+  fetchPriority,
   loading = "lazy",
   outOfStock = false,
   outOfStockText,
@@ -65,6 +67,7 @@ function ProductCardImage({
           alt={alt}
           {...(width && height ? { height, width } : { fill: true })}
           className="absolute inset-0 size-full object-cover"
+          fetchPriority={fetchPriority}
           loading={loading}
           sizes="100vw"
         />

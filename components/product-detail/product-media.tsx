@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { AutoPlayVideo } from "@/components/ui/auto-play-video";
@@ -92,13 +93,15 @@ function Carousel({
   children?: ReactNode;
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [itemCount, setItemCount] = useState(mediaItems.length);
+  const [itemCount, setItemCount] = useState(mediaItems.length + Number(hasColorSlot));
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const scrollToImage = (index: number) => {
     if (!container) return;
     container.scrollTo({
       left: index * container.offsetWidth,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
     });
     setSelectedIndex(index);
   };
@@ -157,23 +160,35 @@ function Carousel({
         })}
       </div>
 
-      {/* Dot indicators – reserve space but hide when there's only one image */}
-      <div className={cn("flex justify-center gap-2", itemCount <= 1 && "invisible")}>
-        {Array.from({ length: itemCount }, (_, idx) => (
+      {itemCount > 1 && (
+        <div
+          className="flex items-center justify-center gap-3"
+          role="group"
+          aria-label="Product media"
+        >
           <button
+            aria-label="Previous media"
             type="button"
-            key={idx}
-            onClick={() => scrollToImage(idx)}
-            className={cn(
-              "h-1.5 rounded-full transition-all",
-              idx === selectedIndex
-                ? "bg-foreground w-8"
-                : "bg-muted-foreground/30 w-1.5 hover:bg-muted-foreground/50",
-            )}
-            aria-label={`Go to image ${idx + 1}`}
-          />
-        ))}
-      </div>
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={selectedIndex === 0}
+            onClick={() => scrollToImage(selectedIndex - 1)}
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+          <span className="text-sm tabular-nums" aria-live="polite">
+            {selectedIndex + 1} / {itemCount}
+          </span>
+          <button
+            aria-label="Next media"
+            type="button"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={selectedIndex === itemCount - 1}
+            onClick={() => scrollToImage(selectedIndex + 1)}
+          >
+            <ChevronRight className="size-5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

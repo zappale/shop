@@ -63,16 +63,19 @@ async function ProductsGridContent({
     limit,
   });
   if (products.length === 0) return null;
+  // The second image in the home grid is the measured mobile LCP candidate.
+  const priorityIndex = eagerCount > 1 && products[1]?.featuredImage ? 1 : 0;
   return (
     <QuickBuyProvider>
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
         {products.map((product, index) => (
           <ProductCard
             key={product.id}
+            fetchPriority={eagerCount > 0 && index === priorityIndex ? "high" : undefined}
             loading={index < eagerCount ? "eager" : "lazy"}
             product={product}
             outOfStockText={outOfStockText}
-            quickShopText="Choose"
+            quickShopText="Choose options"
           />
         ))}
       </div>

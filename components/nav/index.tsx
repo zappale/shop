@@ -32,7 +32,7 @@ export function Nav() {
 
         <QuickLinks items={items} />
 
-        <div className="flex items-center gap-5 ml-auto">
+        <div className="flex items-center gap-2 ml-auto md:gap-5">
           {shopConfig.search.isEnabled && (
             <PredictiveSearchProvider
               debounceInMs={300}

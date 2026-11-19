@@ -50,7 +50,7 @@ function SearchTrigger() {
       render={
         <button
           type="button"
-          className="flex items-center justify-center text-foreground hover:text-foreground/80 transition-colors"
+          className="flex cursor-pointer items-center justify-center max-md:size-11 text-foreground hover:text-foreground/80 transition-colors"
         >
           <Search className="size-5" />
           <span className="sr-only">Search</span>
@@ -163,12 +163,12 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                       inputRef.current.focus();
                     }
                   }}
-                  className="shrink-0 text-sm text-foreground/60 hover:text-foreground transition-colors"
+                  className="shrink-0 cursor-pointer max-md:min-h-11 max-md:min-w-11 text-sm text-foreground/60 hover:text-foreground transition-colors"
                 >
                   Clear
                 </button>
               )}
-              <DialogPrimitive.Close className="shrink-0 flex items-center justify-center rounded-full text-foreground/40 hover:text-foreground transition-colors">
+              <DialogPrimitive.Close className="shrink-0 flex cursor-pointer items-center justify-center rounded-full max-md:size-11 text-foreground/40 hover:text-foreground transition-colors">
                 <X className="size-4" />
                 <span className="sr-only">Close</span>
               </DialogPrimitive.Close>

@@ -84,7 +84,7 @@ export function InfiniteProductGrid({
             key={product.id}
             product={product}
             outOfStockText="Out of Stock"
-            quickShopText="Choose"
+            quickShopText="Choose options"
           />
         ))}
       </div>

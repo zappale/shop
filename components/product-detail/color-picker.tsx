@@ -42,7 +42,7 @@ export function ColorPicker({
               <button
                 key={value.name}
                 aria-label={`${option.name}: ${value.name} (unavailable)`}
-                className="block cursor-not-allowed opacity-40"
+                className="grid place-items-center max-lg:min-h-11 max-lg:min-w-11 cursor-not-allowed opacity-40"
                 disabled
                 type="button"
               >
@@ -55,7 +55,10 @@ export function ColorPicker({
               key={value.name}
               href={value.href}
               scroll={false}
-              className={cn("block cursor-pointer", !value.available && "opacity-40")}
+              className={cn(
+                "grid place-items-center max-lg:min-h-11 max-lg:min-w-11 cursor-pointer",
+                !value.available && "opacity-40",
+              )}
               aria-label={`Select ${option.name}: ${value.name}${value.available ? "" : " (sold out)"}`}
               aria-current={value.selected ? "true" : undefined}
               onClick={

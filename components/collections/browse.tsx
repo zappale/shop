@@ -90,10 +90,11 @@ function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
         {products.map((product, index) => (
           <ProductCard
             key={product.id}
-            loading={index < 5 ? "eager" : "lazy"}
+            fetchPriority={index === 0 ? "high" : undefined}
+            loading={index < 2 ? "eager" : "lazy"}
             product={product}
             outOfStockText="Out of Stock"
-            quickShopText="Choose"
+            quickShopText="Choose options"
           />
         ))}
       </InfiniteProductGrid>

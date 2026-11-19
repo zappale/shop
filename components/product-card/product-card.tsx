@@ -1,6 +1,6 @@
 import { Link } from "@/components/ui/link";
 import { buildProductUrl } from "@/lib/product";
-import type { ProductCard as ProductCardType, QuickShopProduct } from "@/lib/product/types";
+import type { ProductCard as ProductCardType, ProductFormInput } from "@/lib/product/types";
 
 import {
   ProductCardContent,
@@ -15,44 +15,44 @@ import { QuickBuy } from "./quick-buy";
 import { QuickShop } from "./quick-shop";
 
 export interface ProductCardProps {
+  fetchPriority?: "high";
   loading?: "eager" | "lazy";
   outOfStockText?: string;
   product: ProductCardType;
   quickShopText?: string;
 }
 
-function getInitialQuickShopProduct(product: ProductCardType): QuickShopProduct | undefined {
+function getQuickBuyForm(product: ProductCardType): ProductFormInput | undefined {
   const variant = product.quickShopVariant;
   if (!variant) return undefined;
-
   return {
-    availableForSale: product.availableForSale,
-    form: {
-      adjacentVariants: [],
-      handle: product.handle,
-      id: product.id,
-      options: variant.selectedOptions.map(({ name, value }) => ({
-        name,
-        optionValues: [{ firstSelectableVariant: null, name: value }],
-      })),
-      selectedOrFirstAvailableVariant: variant,
-      title: product.title,
-      vendor: product.vendor,
-    },
-    hasOptions: false,
-    image: product.featuredImage?.url ?? null,
+    adjacentVariants: [],
+    handle: product.handle,
+    id: product.id,
+    options: variant.selectedOptions.map(({ name, value }) => ({
+      name,
+      optionValues: [{ firstSelectableVariant: null, name: value }],
+    })),
+    selectedOrFirstAvailableVariant: variant,
     title: product.title,
+    vendor: product.vendor,
   };
 }
 
-export function ProductCard({ loading, outOfStockText, product, quickShopText }: ProductCardProps) {
+export function ProductCard({
+  fetchPriority,
+  loading,
+  outOfStockText,
+  product,
+  quickShopText,
+}: ProductCardProps) {
   const href = buildProductUrl(
     product.handle,
     product.quickShopVariant ? [] : (product.defaultVariantSelectedOptions ?? []),
   );
   const quickShopLabel =
     product.availableForSale && !product.isGiftCard ? quickShopText : undefined;
-  const initialQuickShopProduct = quickShopLabel ? getInitialQuickShopProduct(product) : undefined;
+  const quickBuyForm = quickShopLabel ? getQuickBuyForm(product) : undefined;
   // The stretched link leaves the card's purchase controls outside the anchor.
   return (
     <ProductCardRoot>
@@ -61,24 +61,12 @@ export function ProductCard({ loading, outOfStockText, product, quickShopText }:
           src={product.featuredImage?.url}
           alt={product.featuredImage?.altText || product.title}
           height={product.featuredImage?.height}
+          fetchPriority={fetchPriority}
           loading={loading}
           outOfStock={!product.availableForSale}
           outOfStockText={outOfStockText}
           width={product.featuredImage?.width}
-        >
-          {quickShopLabel ? (
-            <QuickShop
-              key={href}
-              handle={product.handle}
-              href={href}
-              image={product.featuredImage?.url ?? null}
-              initialProduct={initialQuickShopProduct}
-              initialSelectedOptions={product.defaultVariantSelectedOptions}
-              label={quickShopLabel}
-              title={product.title}
-            />
-          ) : null}
-        </ProductCardImage>
+        />
         <ProductCardContent>
           <ProductCardTitle>
             <Link href={href} className="after:absolute after:inset-0">
@@ -92,12 +80,22 @@ export function ProductCard({ loading, outOfStockText, product, quickShopText }:
             compareAtAmount={product.compareAtPrice?.amount}
             compareAtCurrencyCode={product.compareAtPrice?.currencyCode}
           />
-          {initialQuickShopProduct && product.quickShopVariant ? (
+          {quickBuyForm && product.quickShopVariant ? (
             <QuickBuy
               key={product.quickShopVariant.id}
-              product={initialQuickShopProduct.form}
+              product={quickBuyForm}
               title={product.title}
               variantId={product.quickShopVariant.id}
+            />
+          ) : quickShopLabel ? (
+            <QuickShop
+              key={href}
+              handle={product.handle}
+              href={href}
+              image={product.featuredImage?.url ?? null}
+              initialSelectedOptions={product.defaultVariantSelectedOptions}
+              label={quickShopLabel}
+              title={product.title}
             />
           ) : null}
         </ProductCardContent>

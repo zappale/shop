@@ -60,7 +60,7 @@ export default function HomePage() {
         <Container>
           <ProductsGrid
             title="Products"
-            eagerCount={4}
+            eagerCount={2}
             limit={8}
             collectionUrl="/collections/all"
           />
