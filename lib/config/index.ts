@@ -14,7 +14,7 @@ export const shopConfig = {
         isEnabled: false,
         mode: "default-banner",
       },
-      isEnabled: false,
+      isEnabled: true,
     },
     speedInsights: {
       isEnabled: false,

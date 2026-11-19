@@ -76,7 +76,7 @@ export function ProductDetailSection({
           { name: product.title, path: `/products/${product.handle}` },
         ]}
       />
-      <div className="grid gap-5 lg:grid-cols-10 lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-10 lg:items-start" data-slot="product-details">
         <ProductMediaArea product={product} selectedOptionsPromise={selectedOptionsPromise} />
         <ProductInfoArea product={product} variantPromise={variantPromise} />
       </div>
@@ -284,6 +284,7 @@ function ProductInfoContent({
             availableForSale={product.availableForSale}
             buyWithShop={shopConfig.pdp.buyWithShop.isEnabled}
             quantityPicker={shopConfig.pdp.quantityPicker.isEnabled}
+            stickyMobile
           />
         )}
       </div>

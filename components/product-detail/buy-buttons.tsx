@@ -24,6 +24,7 @@ interface BuyButtonsProps {
   fallbackVariant: ProductFormVariant | undefined;
   onAddToCart?: () => void;
   quantityPicker?: boolean;
+  stickyMobile?: boolean;
 }
 
 export function BuyButtons({
@@ -32,12 +33,13 @@ export function BuyButtons({
   fallbackVariant,
   onAddToCart,
   quantityPicker = true,
+  stickyMobile = false,
 }: BuyButtonsProps) {
   const { formProps, pending, register, selectedVariant: storeVariant } = useProductForm();
   const selectedVariant = storeVariant ?? fallbackVariant;
   const isSelectionUnresolved = !storeVariant;
   const isHydrated = useIsHydrated();
-  const { openOverlay } = useCartDrawer();
+  const { isOverlayOpen, openOverlay } = useCartDrawer();
   const { beginBuyNow, cart, isBuyingNow, isUpdatingCart, markBuyNowSubmitted } = useBuyNow({
     onReview: (fallback) => {
       onAddToCart?.();
@@ -48,9 +50,33 @@ export function BuyButtons({
   const [isStartingShopPay, setIsStartingShopPay] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [purchaseOption, setPurchaseOption] = useState("");
+  const [inlineBuyButton, setInlineBuyButton] = useState<HTMLButtonElement | null>(null);
+  const [showStickyBuy, setShowStickyBuy] = useState(false);
   const { plans, selectedPlan } = getProductPurchaseOptions(selectedVariant, purchaseOption);
   const missingRequiredPlan = Boolean(selectedVariant?.requiresSellingPlan && !selectedPlan);
   const isPurchasePending = pending || isBuyingNow || isStartingShopPay;
+
+  useEffect(() => {
+    if (!stickyMobile || !inlineBuyButton) return;
+    const details = inlineBuyButton.closest('[data-slot="product-details"]');
+    if (!details) return;
+    const navHeight = document.getElementById("nav-outer")?.getBoundingClientRect().height ?? 0;
+    let detailsInView = false;
+    let buttonInView = true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === details) detailsInView = entry.isIntersecting;
+          else buttonInView = entry.intersectionRatio === 1;
+        }
+        setShowStickyBuy(detailsInView && !buttonInView);
+      },
+      { rootMargin: `-${navHeight}px 0px 0px`, threshold: [0, 1] },
+    );
+    observer.observe(details);
+    observer.observe(inlineBuyButton);
+    return () => observer.disconnect();
+  }, [inlineBuyButton, stickyMobile]);
 
   useEffect(() => {
     const handlePageShow = (e: PageTransitionEvent) => {
@@ -68,6 +94,23 @@ export function BuyButtons({
     !isSelectionUnresolved && !isOutOfStock && !requiresBundleConfiguration && !missingRequiredPlan;
   const canCheckoutNatively =
     canAdd && !isHydrated && !shopConfig.auth.isEnabled && plans.length === 0;
+  const buyNowButton = {
+    "aria-busy": isBuyingNow || undefined,
+    disabled: !canAdd || isPurchasePending || (!canCheckoutNatively && isUpdatingCart),
+    formAction: canCheckoutNatively ? BUY_NOW_PATH : undefined,
+    name: "buy-now",
+    type: "submit",
+  } as const;
+  const buyNowLabel =
+    canCheckoutNatively || cart.totalQuantity > 0 ? "Add and check out" : "Buy now";
+  const buyNowContent = isBuyingNow ? (
+    <>
+      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+      Opening checkout…
+    </>
+  ) : (
+    buyNowLabel
+  );
   const shopPayUrl = buyWithShop
     ? getShopPayButtonUrl({
         disabled: !canAdd || pending || isBuyingNow || isUpdatingCart,
@@ -155,19 +198,11 @@ export function BuyButtons({
           </div>
         ) : null}
         <Button
-          aria-busy={isBuyingNow || undefined}
+          {...buyNowButton}
           className="h-12 min-w-36 flex-1 px-3"
-          disabled={!canAdd || isPurchasePending || (!canCheckoutNatively && isUpdatingCart)}
-          formAction={canCheckoutNatively ? BUY_NOW_PATH : undefined}
-          name="buy-now"
-          type="submit"
+          ref={stickyMobile ? setInlineBuyButton : undefined}
         >
-          {isBuyingNow ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-          {isBuyingNow
-            ? "Opening checkout…"
-            : canCheckoutNatively || cart.totalQuantity > 0
-              ? "Add and check out"
-              : "Buy now"}
+          {buyNowContent}
         </Button>
       </div>
       <Button
@@ -207,6 +242,24 @@ export function BuyButtons({
             </>
           )}
         </a>
+      ) : null}
+      {stickyMobile && showStickyBuy && canAdd && !isOverlayOpen ? (
+        <div
+          aria-label="Quick purchase"
+          className={cn(
+            "fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-background px-5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] lg:hidden",
+            shopConfig.agent.isEnabled && "bottom-20",
+          )}
+          role="region"
+        >
+          <span className="font-medium text-sm tabular-nums">
+            {quantity > 1 ? `${quantity} × ` : null}
+            {formatPrice(selectedPlan?.price ?? selectedVariant.price)}
+          </span>
+          <Button {...buyNowButton} className="h-12 min-w-36 px-3">
+            {buyNowContent}
+          </Button>
+        </div>
       ) : null}
     </form>
   );

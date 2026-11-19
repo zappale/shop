@@ -38,11 +38,14 @@ export function PageViewedTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
+  const lastViewedUrl = useRef<string | null>(null);
 
   useEffect(() => {
-    getAnalytics()?.publish(AnalyticsEvent.PAGE_VIEWED, {
-      url: `${window.location.origin}${pathname}${search ? `?${search}` : ""}`,
-    });
+    const url = `${window.location.origin}${pathname}${search ? `?${search}` : ""}`;
+    const analytics = getAnalytics();
+    if (!analytics || lastViewedUrl.current === url) return;
+    analytics.publish(AnalyticsEvent.PAGE_VIEWED, { url });
+    lastViewedUrl.current = url;
   }, [pathname, search]);
   return null;
 }

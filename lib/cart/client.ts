@@ -34,6 +34,12 @@ export function useIsHydrated() {
   );
 }
 
+interface CheckoutRequest {
+  cartId: Cart["id"];
+  errorAt: number;
+  quantities: Map<string, number>;
+}
+
 export function useCheckout() {
   const agentPending = useAgentCartPending();
   const cartState = useCart((state) => state);
@@ -49,12 +55,26 @@ export function useCheckout() {
     pending.note,
   );
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkoutRequest, setCheckoutRequest] = useState<CheckoutRequest | null>(null);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const checkoutErrorId = useId();
   const attempt = useRef<object | null>(null);
   const latestCartState = useRef(cartState);
   const recentCart = useRef<{ confirmedAt: number; data: Cart } | null>(null);
+  const cartErrorAt = cartState.errors.lastUpdatedAt;
   const isCheckoutDisabled = isUpdatingCart || isCheckingOut || !cart.lines.nodes.length;
+  const canQueueCheckout = Boolean(
+    cart.id &&
+    cart.lines.nodes.length &&
+    cart.lines.nodes.every((line) => !line.id.startsWith("optimistic:")) &&
+    pending.lines.size &&
+    !agentPending &&
+    !loading &&
+    !pending.attributes &&
+    !pending.discountCodes.size &&
+    !pending.note &&
+    !isCheckingOut,
+  );
 
   useLayoutEffect(() => {
     const previous = latestCartState.current;
@@ -88,6 +108,7 @@ export function useCheckout() {
       recentCart.current = null;
       setIsCheckingOut(false);
       setCheckoutError(null);
+      setCheckoutRequest(null);
     };
     window.addEventListener("pageshow", resetCheckout);
     return () => {
@@ -134,15 +155,55 @@ export function useCheckout() {
     setIsCheckingOut(false);
   }
 
+  function requestCheckout() {
+    if (checkoutRequest) return;
+    if (!canQueueCheckout) {
+      void handleCheckout();
+      return;
+    }
+    setCheckoutError(null);
+    setCheckoutRequest({
+      cartId: cart.id,
+      errorAt: cartErrorAt,
+      quantities: new Map(cart.lines.nodes.map((line) => [line.id, line.quantity])),
+    });
+  }
+
+  const finishCheckoutRequest = useEffectEvent((request: CheckoutRequest) => {
+    setCheckoutRequest(null);
+    if (
+      request.cartId !== cart.id ||
+      request.errorAt !== cartErrorAt ||
+      request.quantities.size !== cart.lines.nodes.length ||
+      cart.lines.nodes.some((line) => request.quantities.get(line.id) !== line.quantity)
+    ) {
+      setCheckoutError(
+        "We couldn't confirm your cart update. Review your cart before checking out.",
+      );
+      return;
+    }
+    void handleCheckout();
+  });
+
+  useEffect(() => {
+    if (checkoutRequest && !isUpdatingCart && !isCheckingOut) {
+      // oxlint-disable-next-line react/set-state-in-effect -- The cart store publishes confirmation independently of checkout intent.
+      finishCheckoutRequest(checkoutRequest);
+    }
+  }, [checkoutRequest, isCheckingOut, isUpdatingCart]);
+
   return {
+    canQueueCheckout,
     cart,
-    cartErrorAt: cartState.errors.lastUpdatedAt,
+    cartErrorAt,
     checkoutError,
     checkoutErrorId,
     handleCheckout,
     isCheckingOut,
     isCheckoutDisabled,
+    isCheckoutQueued: checkoutRequest !== null,
     isUpdatingCart,
+    requestCheckout,
   };
 }
 

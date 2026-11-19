@@ -51,29 +51,38 @@ export function CartCheckout({
 }: CartCheckoutProps) {
   const isHydrated = useIsHydrated();
   const {
+    canQueueCheckout,
     checkoutError,
     checkoutErrorId,
-    handleCheckout,
     isCheckingOut,
     isCheckoutDisabled,
+    isCheckoutQueued,
     isUpdatingCart,
+    requestCheckout,
   } = useCheckout();
   const canSubmitNatively = nativeCheckout && !isHydrated;
-  const isUpdating = isUpdatingCart && !canSubmitNatively;
+  const isUpdating = isUpdatingCart && !canSubmitNatively && !canQueueCheckout;
+  const isBusy = isCheckingOut || isCheckoutQueued || isUpdating;
   const button = (
     <Button
-      aria-busy={isCheckingOut || isUpdating || undefined}
+      aria-busy={isBusy || undefined}
       aria-describedby={checkoutError ? checkoutErrorId : undefined}
       className="h-12 w-full justify-center"
-      disabled={!canSubmitNatively && isCheckoutDisabled}
-      onClick={nativeCheckout ? undefined : () => void handleCheckout()}
+      disabled={
+        !canSubmitNatively && (isCheckoutQueued || (!canQueueCheckout && isCheckoutDisabled))
+      }
+      onClick={nativeCheckout ? undefined : requestCheckout}
       ref={ref}
       type={nativeCheckout ? "submit" : "button"}
     >
-      {isCheckingOut || isUpdating ? (
-        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-      ) : null}
-      {isCheckingOut ? "Opening checkout…" : isUpdating ? "Updating cart…" : label}
+      {isBusy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+      {isCheckingOut
+        ? "Opening checkout…"
+        : isCheckoutQueued
+          ? "Waiting for cart…"
+          : isUpdating
+            ? "Updating cart…"
+            : label}
     </Button>
   );
   return (
@@ -85,7 +94,7 @@ export function CartCheckout({
           onSubmit={(event) => {
             if (canSubmitNatively) return;
             event.preventDefault();
-            void handleCheckout();
+            requestCheckout();
           }}
         >
           {button}

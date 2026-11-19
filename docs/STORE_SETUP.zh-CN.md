@@ -49,7 +49,8 @@
 - After saving: Storefront US context reports all 20 published products available; the existing Hydrogen cart handler accepts one item with no warnings/errors. Browser checkout navigation succeeds. The browser test line was removed and the cart is empty. A separate anonymous API test cart was created; no orders or payments were submitted.
 - Shopify checkout uses the one-page layout and allows guest checkout. Customers enter an email and first and last names. The shipping phone number and address line 2 are optional. The company name field is hidden.
 - The hosted checkout was tested with a public New York address in ZIP code 10018. Standard shipping was USD 5.99 on a USD 49.98 subtotal and free on a USD 54.98 subtotal. The checkout totals were USD 55.97 and USD 54.98, respectively. The test cart was restored to empty.
-- Shopify offers Test Payment Gateway and PayPal at checkout. Live payment, order confirmation, and refunds still need merchant validation. Signed-out visitors reach Shopify's store password page.
+- Shopify lists PayPal Express Checkout as active with a linked account, USD support, and a 2% Shopify transaction fee billed monthly. A real mobile checkout displayed PayPal at the top, before the contact and delivery fields.
+- The credit card option uses Shopify's Test Payment Gateway. The admin is set to capture at checkout and fulfill orders manually. Test orders, live payment and payout, and refunds still need merchant validation. Signed-out visitors reach Shopify's store password page.
 - Remaining: real return policy and self-service return rules, authenticated customer order/return acceptance, production deployment/domain and cache webhook setup. This is not a full launch acceptance.
 - If the normal pnpm shim fails, invoke its installed JS launcher with the installed Node 24 executable:
 

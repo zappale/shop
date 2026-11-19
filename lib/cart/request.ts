@@ -1,4 +1,5 @@
 import {
+  type CartUserError,
   createCartServerHandlers,
   createShopifyRouteHandler,
   getCartId,
@@ -13,7 +14,55 @@ import { CART_FRAGMENT } from "@/lib/shopify/fragments/cart";
 import { BUY_NOW_PATH, getCartProductQuantity } from "./index";
 import type { Cart } from "./types";
 
-export const cartHandlers = createCartServerHandlers({ fragment: CART_FRAGMENT });
+type CartRequestContext = Pick<ShopifyRouteHandlerContext, "request" | "storefrontClient">;
+
+const CART_COOKIE_PREFIX = "cart=";
+const hydrogenCartHandlers = createCartServerHandlers({ fragment: CART_FRAGMENT });
+
+export const cartHandlers = {
+  get: hydrogenCartHandlers.get,
+  post: createShopifyRouteHandler(
+    hydrogenCartHandlers.post.pathname,
+    "POST",
+    async (context: CartRequestContext) => {
+      const result = await hydrogenCartHandlers.post(context);
+      // The SDK checks form referrers against the request URL, which can have an internal origin behind a proxy.
+      if (result.type === "redirect" && result.location === "/") {
+        const origin = getCustomerRequestOrigin(context.request);
+        const referrer = URL.parse(context.request.headers.get("referer") ?? "");
+        if (referrer?.origin === origin && context.request.headers.get("origin") === origin) {
+          return { ...result, location: origin + referrer.pathname + referrer.search };
+        }
+      }
+      if (result.type !== "json") return result;
+
+      const userErrors = result.data.userErrors;
+      if (!Array.isArray(userErrors) || userErrors.length === 0) return result;
+
+      // Shopify can confirm a replacement cart while reporting the old cart ID as invalid.
+      const cart = result.data.cart as Cart | null | undefined;
+      const replacedCookie = new Headers(result.headers)
+        .getSetCookie()
+        .some((cookie) => cookie.startsWith(CART_COOKIE_PREFIX));
+      if (!replacedCookie || !cart?.checkoutUrl || !cart.totalQuantity) return result;
+
+      return {
+        ...result,
+        data: {
+          ...result.data,
+          userErrors: userErrors.filter(
+            (error: CartUserError) =>
+              !(
+                error.code === "INVALID" &&
+                error.field?.length === 1 &&
+                error.field[0] === "cartId"
+              ),
+          ),
+        },
+      };
+    },
+  ),
+};
 
 const REVIEW_CART_PATH = "/cart?checkout=review";
 
@@ -27,10 +76,7 @@ export const buyNowHandlers = {
   post: createShopifyRouteHandler(
     BUY_NOW_PATH,
     "POST",
-    async ({
-      request,
-      storefrontClient,
-    }: Pick<ShopifyRouteHandlerContext, "request" | "storefrontClient">) => {
+    async ({ request, storefrontClient }: CartRequestContext) => {
       if (
         shopConfig.auth.isEnabled ||
         request.headers.get("origin") !== getCustomerRequestOrigin(request)
@@ -56,18 +102,30 @@ export const buyNowHandlers = {
         const headers = new Headers(request.headers);
         headers.delete("content-length");
         headers.set("content-type", "application/json");
-        const cartId = getCartId({ cookie: headers.get("cookie") ?? undefined });
+        const cookie = headers.get("cookie") ?? "";
+        let cartId = getCartId({ cookie });
         let previousQuantity = 0;
         if (cartId) {
           const { data } = await cartHandlers.get({
             request: new Request(cartUrl, { headers }),
             storefrontClient,
           });
-          if (!data.cart || data.errors?.length) return redirectAfterBuyNow();
-          previousQuantity = getCartProductQuantity(data.cart, line.merchandiseId, null);
+          if (data.errors?.length) return redirectAfterBuyNow();
+          if (data.cart) {
+            previousQuantity = getCartProductQuantity(data.cart, line.merchandiseId, null);
+          } else {
+            cartId = null;
+            headers.set(
+              "cookie",
+              cookie
+                .split(";")
+                .filter((entry) => !entry.trimStart().startsWith(CART_COOKIE_PREFIX))
+                .join(";"),
+            );
+          }
         }
 
-        const result = await cartHandlers.post({
+        const result = await hydrogenCartHandlers.post({
           request: new Request(cartUrl, {
             body: JSON.stringify({ lines: [line] }),
             headers,

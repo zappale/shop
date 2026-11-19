@@ -6,7 +6,7 @@ import { MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
-import { useCart } from "@/lib/cart/client";
+import { useCart, useIsHydrated } from "@/lib/cart/client";
 import type { CartLine } from "@/lib/cart/types";
 import { formatPrice } from "@/lib/money";
 import { buildProductUrl } from "@/lib/product";
@@ -48,6 +48,7 @@ interface CartLineItemProps {
 }
 
 function CartLineItem({ item }: CartLineItemProps) {
+  const isHydrated = useIsHydrated();
   const isPending = useCart((state) => state.pending.lines.has(item.id));
   const isCostPending = useCart((state) =>
     Boolean(state.pending.cost || state.revalidating || state.pending.lines.has(item.id)),
@@ -195,6 +196,7 @@ function CartLineItem({ item }: CartLineItemProps) {
                     event.preventDefault();
                     event.currentTarget.value = event.currentTarget.defaultValue;
                   }}
+                  readOnly={!isHydrated}
                 />
                 <button
                   {...register("increase")}
