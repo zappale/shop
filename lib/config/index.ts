@@ -71,7 +71,7 @@ export const shopConfig = {
   site: {
     description: "Shop Zappale and manage your orders with Shopify.",
     name: "Zappale",
-    url: defaultUrl,
+    url: process.env.NEXT_PUBLIC_SITE_URL || defaultUrl,
   },
 } satisfies ShopConfig;
 
