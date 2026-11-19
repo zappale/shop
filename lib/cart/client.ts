@@ -36,6 +36,7 @@ export function useIsHydrated() {
 
 interface CheckoutRequest {
   cartId: Cart["id"];
+  discounts: Map<string, boolean>;
   errorAt: number;
   quantities: Map<string, number>;
 }
@@ -67,11 +68,10 @@ export function useCheckout() {
     cart.id &&
     cart.lines.nodes.length &&
     cart.lines.nodes.every((line) => !line.id.startsWith("optimistic:")) &&
-    pending.lines.size &&
+    (pending.lines.size || pending.discountCodes.size) &&
     !agentPending &&
     !loading &&
     !pending.attributes &&
-    !pending.discountCodes.size &&
     !pending.note &&
     !isCheckingOut,
   );
@@ -162,8 +162,15 @@ export function useCheckout() {
       return;
     }
     setCheckoutError(null);
+    const pendingCodes = new Set(Array.from(pending.discountCodes, (code) => code.toUpperCase()));
     setCheckoutRequest({
       cartId: cart.id,
+      discounts: new Map(
+        cart.discountCodes.map(({ code }) => {
+          const normalized = code.toUpperCase();
+          return [normalized, pendingCodes.has(normalized)];
+        }),
+      ),
       errorAt: cartErrorAt,
       quantities: new Map(cart.lines.nodes.map((line) => [line.id, line.quantity])),
     });
@@ -171,6 +178,18 @@ export function useCheckout() {
 
   const finishCheckoutRequest = useEffectEvent((request: CheckoutRequest) => {
     setCheckoutRequest(null);
+    const discounts = new Map(
+      cart.discountCodes.map(({ applicable, code }) => [code.toUpperCase(), applicable]),
+    );
+    if (
+      request.discounts.size !== discounts.size ||
+      Array.from(request.discounts).some(([code, mustApply]) =>
+        mustApply ? !discounts.get(code) : !discounts.has(code),
+      )
+    ) {
+      setCheckoutError("Your discounts changed. Review them before checking out.");
+      return;
+    }
     if (
       request.cartId !== cart.id ||
       request.errorAt !== cartErrorAt ||

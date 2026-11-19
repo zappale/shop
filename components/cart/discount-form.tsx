@@ -3,7 +3,7 @@
 import type { CartData } from "@shopify/hydrogen";
 import { cn } from "cn";
 import { Loader2, X } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,8 +17,8 @@ export function DiscountForm({ cart }: DiscountFormProps) {
   const { formProps, register } = useCartForm();
   const discountErrors = useCart((state) => state.errors.discountCodes);
   const pendingDiscountCodes = useCart((state) => state.pending.discountCodes);
-  const [code, setCode] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
+  const errorId = useId();
   const isPending = pendingDiscountCodes.size > 0;
   const error =
     localError ??
@@ -31,20 +31,25 @@ export function DiscountForm({ cart }: DiscountFormProps) {
     <div className="grid gap-2.5">
       <form
         {...formProps({
-          afterSubmit: () => setCode(""),
+          afterSubmit: (event) => event.currentTarget.reset(),
           beforeSubmit: (event) => {
-            const normalized = code.trim().toUpperCase();
+            const input = event.currentTarget.elements.namedItem("discountCode");
+            if (!(input instanceof HTMLInputElement)) return;
+            const normalized = input.value.trim().toUpperCase();
             if (!normalized) {
               event.preventDefault();
               setLocalError("Enter a valid discount code");
               return;
             }
-            if (cart.discountCodes.some((discount) => discount.code.toUpperCase() === normalized)) {
+            const existing = cart.discountCodes.find(
+              (discount) => discount.code.toUpperCase() === normalized,
+            );
+            if (existing) {
               event.preventDefault();
+              setLocalError(existing.applicable ? "Discount already applied" : "Code not applied");
               return;
             }
-            const input = event.currentTarget.elements.namedItem("discountCode");
-            if (input instanceof HTMLInputElement) input.value = normalized;
+            input.value = normalized;
             setLocalError(null);
           },
         })}
@@ -52,24 +57,22 @@ export function DiscountForm({ cart }: DiscountFormProps) {
       >
         <Input
           type="text"
-          {...register("discountCode", { value: code })}
-          value={code}
-          onChange={(event) => {
-            setCode(event.target.value);
-            if (localError) setLocalError(null);
-          }}
+          {...register("discountCode", { defaultValue: "" })}
+          onChange={() => setLocalError(null)}
           placeholder="Discount code"
+          aria-describedby={error ? errorId : undefined}
           aria-label="Discount code"
           aria-invalid={error ? true : undefined}
           disabled={isPending}
           autoComplete="off"
           spellCheck={false}
           className="flex-1"
+          required
         />
         <Button
           {...register("discount-apply")}
           type="submit"
-          disabled={isPending || code.trim() === ""}
+          disabled={isPending}
           variant="outline"
         >
           {isPending ? (
@@ -84,7 +87,7 @@ export function DiscountForm({ cart }: DiscountFormProps) {
       </form>
 
       {error ? (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className="text-xs text-destructive" id={errorId}>
           {error}
         </p>
       ) : null}
@@ -113,7 +116,7 @@ export function DiscountForm({ cart }: DiscountFormProps) {
                   <input type="hidden" {...register("discountCode", { value: discount.code })} />
                   <span className={cn(isInvalid && "line-through")}>{discount.code}</span>
                   {isInvalid ? (
-                    <span className="text-xs uppercase tracking-wide">Not applicable</span>
+                    <span className="text-xs uppercase tracking-wide">Code not applied</span>
                   ) : null}
                   <button
                     {...register("discount-remove")}

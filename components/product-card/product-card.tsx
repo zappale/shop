@@ -46,7 +46,10 @@ function getInitialQuickShopProduct(product: ProductCardType): QuickShopProduct 
 }
 
 export function ProductCard({ loading, outOfStockText, product, quickShopText }: ProductCardProps) {
-  const href = buildProductUrl(product.handle, product.defaultVariantSelectedOptions ?? []);
+  const href = buildProductUrl(
+    product.handle,
+    product.quickShopVariant ? [] : (product.defaultVariantSelectedOptions ?? []),
+  );
   const quickShopLabel =
     product.availableForSale && !product.isGiftCard ? quickShopText : undefined;
   const initialQuickShopProduct = quickShopLabel ? getInitialQuickShopProduct(product) : undefined;
