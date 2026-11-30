@@ -51,12 +51,9 @@ export function FilterSheet({ children, label, trigger }: FilterSheetProps) {
 }
 
 // Inline active filter summary below the toolbar so shoppers can see and remove active filters without reopening the drawer.
-export function ActiveFilterBar() {
+export function ActiveFilterBar({ filters, priceRange }: CollectionFilterSidebarProps) {
   const state = useCollection();
   const actions = useCollectionActions();
-  const facets = usePublishedFacets();
-  const filters = facets?.filters ?? [];
-  const priceRange = facets?.priceRange;
   const priceFilter = state.filters.find((filter) => filter.price)?.price;
   const currentParams = serializeCollectionParams(state);
   const activeBadges = getActiveFilterBadges(filters, state.filters);

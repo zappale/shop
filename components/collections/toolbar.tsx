@@ -6,16 +6,22 @@ import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { SortValue } from "@/lib/collections/types";
 
 import { CollectionActiveFilterCountBadge } from "./collection-browse-provider";
-import { ActiveFilterBar, FilterSheet } from "./filters-client";
+import { FilterSheet } from "./filters-client";
 import { CollectionsSortSelect } from "./sort-select";
 
 interface BrowseToolbarProps {
+  activeFilters: ReactNode;
   filters: ReactNode;
   resultCount?: ReactNode;
   sortExclude?: SortValue[];
 }
 
-export function BrowseToolbar({ filters, resultCount, sortExclude }: BrowseToolbarProps) {
+export function BrowseToolbar({
+  activeFilters,
+  filters,
+  resultCount,
+  sortExclude,
+}: BrowseToolbarProps) {
   return (
     <div className="grid gap-3">
       <ToolbarLayout
@@ -39,7 +45,7 @@ export function BrowseToolbar({ filters, resultCount, sortExclude }: BrowseToolb
         resultCount={resultCount}
         sortSelect={<CollectionsSortSelect exclude={sortExclude} />}
       />
-      <ActiveFilterBar />
+      {activeFilters}
     </div>
   );
 }

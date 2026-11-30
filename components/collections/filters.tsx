@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Facets } from "@/lib/filters/types";
 
-import { CollectionFilterSidebar } from "./filters-client";
+import { ActiveFilterBar, CollectionFilterSidebar } from "./filters-client";
 
 interface CollectionFiltersProps {
   facets: Facets | Promise<Facets>;
@@ -22,6 +22,11 @@ export function CollectionFilters({ facets }: CollectionFiltersProps) {
       <ResolvedCollectionFilters facets={facets} />
     </Suspense>
   );
+}
+
+export async function CollectionActiveFilters({ facets }: ResolvedCollectionFiltersProps) {
+  const { filters, priceRange } = await facets;
+  return <ActiveFilterBar filters={filters} priceRange={priceRange} />;
 }
 
 async function ResolvedCollectionFilters({ facets }: ResolvedCollectionFiltersProps) {

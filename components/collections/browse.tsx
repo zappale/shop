@@ -8,7 +8,7 @@ import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { BrowseResults, BrowseState, SortValue } from "@/lib/collections/types";
 
 import { CollectionBrowseProvider } from "./collection-browse-provider";
-import { CollectionFilters } from "./filters";
+import { CollectionActiveFilters, CollectionFilters } from "./filters";
 import { InfiniteProductGrid } from "./infinite-product-grid";
 import { BrowseToolbar } from "./toolbar";
 
@@ -29,6 +29,11 @@ export function Browse({ path, resultCount, results, sortExclude, state, storeKe
   return (
     <CollectionBrowseProvider handle={storeKey} path={path} state={state}>
       <BrowseToolbar
+        activeFilters={
+          <Suspense>
+            <CollectionActiveFilters facets={results.then(({ facets }) => facets)} />
+          </Suspense>
+        }
         filters={<CollectionFilters facets={results.then(({ facets }) => facets)} />}
         resultCount={resultCount}
         sortExclude={sortExclude}
