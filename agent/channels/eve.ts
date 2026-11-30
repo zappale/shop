@@ -1,7 +1,6 @@
 import { getCartId } from "@shopify/hydrogen";
-import { checkBotId } from "botid/server";
 import { disableRoute } from "eve/channels";
-import { type AuthFn, ForbiddenError, localDev, none, vercelOidc } from "eve/channels/auth";
+import { type AuthFn, localDev, none } from "eve/channels/auth";
 import { eveChannel } from "eve/channels/eve";
 
 import { shopConfig } from "../../lib/config";
@@ -21,24 +20,12 @@ function isAgentInfoRequest(request: Request) {
 const browserAuth: AuthFn<Request> = async (request) => {
   // Agent info exposes compiled instructions and tool config, so only operators may read it.
   if (isAgentInfoRequest(request)) return null;
-  if (
-    shopConfig.botid.isEnabled &&
-    (
-      await checkBotId({
-        advancedOptions: {
-          checkLevel: shopConfig.botid.checkLevel,
-          headers: Object.fromEntries(request.headers.entries()),
-        },
-      })
-    ).isBot
-  )
-    throw new ForbiddenError();
   return anonymous(request);
 };
 
 export default shopConfig.agent.isEnabled
   ? eveChannel({
-      auth: [vercelOidc(), localDev(), browserAuth],
+      auth: [localDev(), browserAuth],
       onMessage({ eve }) {
         const caller = eve.caller;
         if (!caller) return { auth: null };

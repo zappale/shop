@@ -222,7 +222,7 @@ export function createCustomerSessionManager(request: Request): WritableCustomer
   );
 }
 
-const POWERED_BY = "Vercel Shop (Next.js, Shopify, Hydrogen)";
+const POWERED_BY = "Next.js, Shopify, Hydrogen";
 
 export function createCustomerRequestContext(request: Request): ShopifyRequestContext {
   const context = createShopifyRequestContext({

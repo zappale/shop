@@ -1,4 +1,4 @@
-# Vercel Shop
+# Zappale Storefront
 
 Agent-ready commerce, powered by Shopify, Next, and Eve.
 
@@ -8,19 +8,15 @@ Agent-ready commerce, powered by Shopify, Next, and Eve.
 
 See [vercel.shop](https://vercel.shop) for full documentation.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fshop&project-name=shop&repository-name=shop&demo-title=Vercel+Shop&demo-url=https%3A%2F%2Fshop-template.vercel.app&env=NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN%2CNEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN%2CNEXT_PUBLIC_SHOPIFY_SHOP_ID&envDescription=Required%20Shopify%20store%20domain%2C%20Storefront%20API%20token%2C%20and%20shop%20ID&envLink=https%3A%2F%2Fvercel.shop%2Fdocs%2Freference%2Fenv-vars)
-
-Vercel prompts for the three required Shopify values before the first deployment.
+Deploy this storefront on Netlify with the settings in `netlify.toml`. Set the Shopify variables in the Netlify project before deploying.
 
 ## Getting Started
 
-1. Create a new project with pnpm 12 and Node.js 26:
+1. Install dependencies with pnpm 12 and Node.js 26:
 
 ```sh
-pnpm create next-app@latest my-store --example https://github.com/vercel/shop
+pnpm install --frozen-lockfile
 ```
-
-The project includes the Shop skills for your agent in `.agents/skills/`.
 
 2. In Shopify admin, create a storefront token in **Settings → Apps and sales channels → Headless**, enable the required Storefront API permissions, then add your Shopify credentials:
 
@@ -67,7 +63,7 @@ Eve
 
 Customer authentication is disabled by default. Follow the [authentication guide](https://vercel.shop/docs/anatomy/authentication) to configure Shopify credentials and callback URLs before enabling `auth.isEnabled` in `lib/config/index.ts`.
 
-Shop Agent is disabled by default. Set `agent.isEnabled` to `true` in `lib/config/index.ts` and follow the [Shop Agent guide](https://vercel.shop/docs/anatomy/agent) to configure AI Gateway access, turn on bot protection, and review privacy and spending safeguards before enabling public chat.
+Shop Agent is disabled by default. The agent uses a direct OpenAI model and requires `OPENAI_API_KEY`. Its Netlify runtime and abuse controls must be configured and verified before enabling public chat.
 
 ## Skills
 
@@ -84,7 +80,6 @@ Use the plain skill names below. Shopify AI Toolkit is separate external tooling
 | `init-vercel-shop`          | Scaffold a storefront and configure Shopify credentials               |
 | `build-shop`                | Build or adapt storefront routes with Vercel Shop patterns            |
 | `shopify-graphql-reference` | Add Shopify-validated GraphQL operations in the template's layout     |
-| `enable-analytics`          | Add Vercel Analytics, Speed Insights, and Google Tag Manager          |
 | `enable-i18n`               | Locale-prefixed URL routing + next-intl message catalogs (no Markets) |
 | `enable-shopify-markets`    | Multi-locale support with Shopify Markets and next-intl               |
 | `enable-shopify-menus`      | Replace hardcoded nav/footer links with Shopify-managed menus         |

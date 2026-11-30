@@ -1,5 +1,4 @@
 import type { ConsentConfig, I18nConfig } from "@shopify/hydrogen";
-import type { initBotId } from "botid/client/core";
 import type { NextConfig } from "next";
 
 export type CommerceLocale = Pick<I18nConfig, "country" | "language">;
@@ -29,22 +28,8 @@ export interface ShopConfig {
       };
       isEnabled: boolean;
     };
-    speedInsights: {
-      isEnabled: boolean;
-    };
-    vercel: {
-      isEnabled: boolean;
-    };
   };
   auth: {
-    isEnabled: boolean;
-  };
-  botid: {
-    checkLevel: NonNullable<
-      NonNullable<
-        Parameters<typeof initBotId>[0]["protect"][number]["advancedOptions"]
-      >["checkLevel"]
-    >;
     isEnabled: boolean;
   };
   localization: CommerceLocale & {

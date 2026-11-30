@@ -1,4 +1,3 @@
-import { BotIdClient } from "botid/client";
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
@@ -15,7 +14,6 @@ import { CartStandardActionsScript } from "@/components/cart/standard-actions";
 import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
 import { SiteSchema } from "@/components/schema/site-schema";
-import { botIdProtectedRoutes } from "@/lib/botid";
 import { seedCartData } from "@/lib/cart/server";
 import { shopConfig } from "@/lib/config";
 
@@ -54,7 +52,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={shopConfig.localization.locale}>
       <head>
         <BuyNowScript />
-        {shopConfig.botid.isEnabled && <BotIdClient protect={botIdProtectedRoutes} />}
         <CartStandardActionsScript />
       </head>
       <body

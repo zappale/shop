@@ -1,9 +1,5 @@
 import type { ShopConfig } from "./types";
 
-const defaultUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
-
 export const shopConfig = {
   agent: {
     isEnabled: false,
@@ -16,18 +12,8 @@ export const shopConfig = {
       },
       isEnabled: true,
     },
-    speedInsights: {
-      isEnabled: false,
-    },
-    vercel: {
-      isEnabled: false,
-    },
   },
   auth: {
-    isEnabled: false,
-  },
-  botid: {
-    checkLevel: "basic",
     isEnabled: false,
   },
   localization: {
@@ -71,7 +57,7 @@ export const shopConfig = {
   site: {
     description: "Shop Zappale and manage your orders with Shopify.",
     name: "Zappale",
-    url: process.env.NEXT_PUBLIC_SITE_URL || defaultUrl,
+    url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   },
 } satisfies ShopConfig;
 

@@ -1,4 +1,3 @@
-import { withBotId } from "botid/next/config";
 import { withEve } from "eve/next";
 import type { NextConfig } from "next";
 
@@ -17,7 +16,7 @@ const nextConfig: NextConfig = {
         protocol: "https",
       },
     ],
-    unoptimized: process.env.NODE_ENV === "development" || !!process.env.V0_CALLBACK_URL,
+    unoptimized: process.env.NODE_ENV === "development",
   },
   partialPrefetching: true,
   // The `powered-by` header from lib/auth/request.ts already names Next.js.
@@ -33,7 +32,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withShopConfig(nextConfig, [
-  shopConfig.botid.isEnabled && withBotId,
-  shopConfig.agent.isEnabled && withEve,
-]);
+export default withShopConfig(nextConfig, [shopConfig.agent.isEnabled && withEve]);

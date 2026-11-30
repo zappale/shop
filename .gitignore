@@ -34,7 +34,6 @@ dist/
 !.env.example
 
 # hosting
-.vercel
 .netlify/
 
 # typescript

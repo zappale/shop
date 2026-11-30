@@ -5,7 +5,7 @@ export function agentProfileUrl() {
   const origin = new URL(shopConfig.site.url);
   if (
     process.env.EVE_DEV === "1" ||
-    process.env.VERCEL_ENV === "preview" ||
+    ["deploy-preview", "branch-deploy"].includes(process.env.NEXT_PUBLIC_DEPLOY_CONTEXT ?? "") ||
     ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname)
   )
     return "https://shopify.dev/ucp/agent-profiles/examples/2026-08-25/valid-with-capabilities.json";

@@ -22,13 +22,13 @@
 
 执行 `pnpm dev`，打开 http://localhost:3000。使用 `pnpm lint`、`pnpm typecheck` 和 `pnpm build` 验证。
 
-## Vercel 预览
+## Netlify 部署
 
-在已有 Vercel Pro 团队中导入这份商城仓库，使用 Next.js 项目预设。`package.json` 指定 Node.js 26，`vercel.json` 使用锁定的 pnpm 12.18.0 安装和构建。把上面三项 Shopify 变量设在 Preview 环境，再从预览分支部署到 Vercel 分配的地址。
+在 Netlify 中导入商城仓库，配置上面三项 Shopify 变量。`package.json` 指定 Node.js 26 和 pnpm 12.18.0；`netlify.toml` 配置了构建命令和 Next.js 插件。
 
 先在云端预览用访客会话核对手机端购买、优惠码处理、Shopify 结账以及商品数量、小计和配送费用。
 
-当前 Shopify 结账链接指向 `zappale.com`。正式切换时，先把 `checkout.zappale.com` 连到 Shopify 并等 HTTPS 生效，再在切换窗口把它设为 Shopify Online Store 的主域名。通过预览站确认 Shopify 返回新子域名、结账可用之后，再将 `zappale.com` 指向 Vercel。[Shopify 域名切换文档](https://shopify.dev/docs/storefronts/hydrogen/deploy/go-live)
+当前 Shopify 结账链接指向 `zappale.com`。正式切换时，先把 `checkout.zappale.com` 连到 Shopify 并等 HTTPS 生效，再在切换窗口把它设为 Shopify Online Store 的主域名。通过预览站确认 Shopify 返回新子域名、结账可用之后，再将 `zappale.com` 指向 Netlify。[Shopify 域名切换文档](https://shopify.dev/docs/storefronts/hydrogen/deploy/go-live)
 
 ## 商家需要完成的配置（本次未变更）
 
@@ -59,10 +59,9 @@
 - The hosted checkout was tested with a public New York address in ZIP code 10018. Standard shipping was USD 5.99 on a USD 49.98 subtotal and free on a USD 54.98 subtotal. The checkout totals were USD 55.97 and USD 54.98, respectively. The test cart was restored to empty.
 - Shopify lists PayPal Express Checkout as active with a linked account, USD support, and a 2% Shopify transaction fee billed monthly. A real mobile checkout displayed PayPal at the top, before the contact and delivery fields.
 - The credit card option uses Shopify's Test Payment Gateway. The admin is set to capture at checkout and fulfill orders manually. Test orders, live payment and payout, and refunds still need merchant validation.
-- A signed-out visitor can open the public Shopify Online Store theme at zappale.com and reach Shopify checkout. In the local Vercel storefront, adjusting two $39.99 rings with scripts blocked kept the visitor on the cart page and passed 2 items and a $79.98 subtotal to Shopify checkout.
+- A signed-out visitor can open the public Shopify Online Store theme at zappale.com and reach Shopify checkout. In the local storefront, adjusting two $39.99 rings with scripts blocked kept the visitor on the cart page and passed 2 items and a $79.98 subtotal to Shopify checkout.
 - Guest checkout reads only the hosted checkout URL and total quantity on a fresh lookup. The Shopify response for the same two-item cart was 430 bytes, down from 1,773 bytes before compression. The local production build passed both items and the $79.98 subtotal to hosted checkout. Empty carts, missing cart cookies, and stale cart cookies returned to the cart page.
 - The cart accepts and removes discount codes with storefront scripts blocked. In the mobile browser, checkout waited for a pending code change, stayed in the cart when Shopify rejected the code, and opened Shopify checkout after the code was removed. A delayed quantity increase still reached checkout with two items and a $79.98 subtotal. The shop had no active discount code to test an applied discount.
-- The isolated Vercel preview build passed with CLI 66.2.0, Node.js 26, and pnpm 12.18.0. Build Output API v3 includes the Shopify proxy and `/cart/checkout`. The locally started build passed native Buy Now, two items at $79.98, discount submission and removal, and the hosted checkout redirect.
 - Remaining: real return policy and self-service return rules, authenticated customer order/return acceptance, production deployment/domain and cache webhook setup. This is not a full launch acceptance.
 - If the normal pnpm shim fails, invoke its installed JS launcher with the installed Node 24 executable:
 
