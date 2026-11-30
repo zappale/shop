@@ -204,20 +204,28 @@ export function getSharedImages(images: Image[], options: ProductOption[]): Imag
   return shared.length > 0 ? shared : images;
 }
 
-export function getSelectedColorImage(
+export function getSelectedColor(
   product: ProductDetails,
   selectedOptions: SelectedOptions,
-): Image | undefined {
+): { image: Image; option: SelectedOption } | undefined {
   const color = findColorOption(product.options);
   if (!color) return undefined;
   const value = color.values.find((v) => v.name === selectedOptions[color.name]);
   if (!value?.image) return undefined;
-  return (
-    product.images.find((image) => image.url === value.image) ?? {
-      url: value.image,
+  return {
+    image: product.images.find((image) => image.url === value.image) ?? {
       altText: product.title,
-      width: 0,
       height: 0,
-    }
-  );
+      url: value.image,
+      width: 0,
+    },
+    option: { name: color.name, value: value.name },
+  };
+}
+
+export function getSelectedColorImage(
+  product: ProductDetails,
+  selectedOptions: SelectedOptions,
+): Image | undefined {
+  return getSelectedColor(product, selectedOptions)?.image;
 }

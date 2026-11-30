@@ -13,7 +13,13 @@ import { Container } from "@/components/ui/container";
 import { Page } from "@/components/ui/page";
 import { Sections } from "@/components/ui/sections";
 import { shopConfig } from "@/lib/config";
-import { defaultSelectedOptions, parseSelectedOptions, toSelectedOptionList } from "@/lib/product";
+import {
+  buildProductUrl,
+  defaultSelectedOptions,
+  getSelectedColor,
+  parseSelectedOptions,
+  toSelectedOptionList,
+} from "@/lib/product";
 import { getProduct, getSearchIndexProducts } from "@/lib/product/server";
 import { type SelectedOptions } from "@/lib/product/types";
 import type { ProductVariant } from "@/lib/product/types";
@@ -21,18 +27,25 @@ import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 import { fetchProductVariant } from "@/lib/shopify/operations/products/server";
 import { PLACEHOLDER_HANDLE } from "@/lib/static-params";
 
-async function buildProductMetadata(handle: string, canonicalPath: string): Promise<Metadata> {
+async function buildProductMetadata(
+  handle: string,
+  searchParams: Record<string, string | string[] | undefined>,
+): Promise<Metadata> {
   const product = await getProduct({
     handle,
   });
   if (!product) notFound();
-  const images = product.featuredImage
+  const canonicalPath = `/products/${handle}`;
+  const color = getSelectedColor(product, parseSelectedOptions(product.options, searchParams));
+  const image = color?.image ?? product.featuredImage;
+  const images = image
     ? [
         {
-          url: product.featuredImage.url,
-          width: product.featuredImage.width,
-          height: product.featuredImage.height,
-          alt: product.featuredImage.altText,
+          alt: image.altText,
+          url: image.url,
+          ...(image.width > 0 && image.height > 0
+            ? { height: image.height, width: image.width }
+            : {}),
         },
       ]
     : ["/og-default.png"];
@@ -45,7 +58,7 @@ async function buildProductMetadata(handle: string, canonicalPath: string): Prom
     openGraph: buildOpenGraph({
       title: product.seo.title,
       description: product.seo.description,
-      url: canonicalPath,
+      url: color ? buildProductUrl(handle, [color.option]) : canonicalPath,
       images,
     }),
     twitter: {
@@ -69,10 +82,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/products/[handle]">): Promise<Metadata> {
   const { handle } = await params;
   if (handle === PLACEHOLDER_HANDLE) return {};
-  return buildProductMetadata(handle, `/products/${handle}`);
+  return buildProductMetadata(handle, (await searchParams) ?? {});
 }
 
 export default function ProductPage({ params, searchParams }: PageProps<"/products/[handle]">) {
