@@ -8,7 +8,7 @@ Agent-ready commerce, powered by Shopify, Next, and Eve.
 
 See [vercel.shop](https://vercel.shop) for full documentation.
 
-Deploy this storefront on Netlify with the settings in `netlify.toml`. Set the Shopify variables in the Netlify project before deploying.
+Deploy this storefront on Netlify with the settings in `netlify.toml`. Set the Shopify variables in the Netlify project before deploying. Pushes to `main` trigger a production build and deployment.
 
 ## Getting Started
 
