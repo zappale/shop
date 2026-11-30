@@ -39,13 +39,67 @@ export function FilterSheet({ children, label, trigger }: FilterSheetProps) {
   return (
     <Sheet>
       <SheetTrigger render={trigger} />
-      <SheetContent side="left" className="gap-0 overflow-y-auto px-5 pb-5">
-        <div className="flex h-16 shrink-0 items-center gap-2">
-          <SheetTitle className="text-lg font-semibold">{label}</SheetTitle>
+      <SheetContent
+        side="left"
+        className="gap-0 overflow-y-auto bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border/70 pr-10">
+          <SheetTitle className="font-serif text-2xl font-normal">{label}</SheetTitle>
         </div>
-        {children}
+        <div className="pt-5">{children}</div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+// Inline active filter summary below the toolbar so shoppers can see and remove active filters without reopening the drawer.
+export function ActiveFilterBar() {
+  const state = useCollection();
+  const actions = useCollectionActions();
+  const facets = usePublishedFacets();
+  const filters = facets?.filters ?? [];
+  const priceRange = facets?.priceRange;
+  const priceFilter = state.filters.find((filter) => filter.price)?.price;
+  const currentParams = serializeCollectionParams(state);
+  const activeBadges = getActiveFilterBadges(filters, state.filters);
+  const hasFilters = state.filters.length > 0;
+
+  if (!hasFilters) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2" aria-label="Active filters">
+      {activeBadges.map((badge) => {
+        const filter = parseFilterInput(
+          findFilterInput(filters, badge.paramKey, badge.value) ?? "",
+        );
+        return (
+          <FilterBadge
+            key={`${badge.paramKey}-${badge.value}`}
+            href={filter ? getFilterRemovalUrl(currentParams, filter) : undefined}
+            label={badge.label}
+            onRemove={() => filter && actions.toggleFilter(filter)}
+          />
+        );
+      })}
+      {priceFilter ? (
+        <FilterBadge
+          href={getFilterRemovalUrl(currentParams, { price: priceFilter })}
+          label={formatPriceRangeLabel(
+            priceFilter.min ?? null,
+            priceFilter.max ?? null,
+            priceRange?.currencyCode,
+          )}
+          onRemove={() => actions.setFilters(state.filters.filter((filter) => !filter.price))}
+        />
+      ) : null}
+      <button
+        type="button"
+        onClick={() => actions.setFilters([])}
+        className="cursor-pointer px-2 py-1 text-xs font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
+      >
+        Clear all
+      </button>
+    </div>
   );
 }
 
@@ -103,29 +157,43 @@ export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilte
     actions.setFilters(next);
   };
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {activeBadges.length > 0 || priceFilter ? (
-        <div className="flex flex-wrap gap-1.5">
-          {activeBadges.map((badge) => {
-            const filter = parseFilterInput(
-              findFilterInput(filters, badge.paramKey, badge.value) ?? "",
-            );
-            return (
+        <div className="grid gap-2.5 border-b border-border/60 pb-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium tracking-[0.08em] uppercase text-muted-foreground">
+              Active filters
+            </span>
+            <button
+              type="button"
+              onClick={() => actions.setFilters([])}
+              className="cursor-pointer text-xs font-medium text-primary underline underline-offset-4 hover:opacity-80"
+            >
+              Clear all
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {activeBadges.map((badge) => {
+              const filter = parseFilterInput(
+                findFilterInput(filters, badge.paramKey, badge.value) ?? "",
+              );
+              return (
+                <FilterBadge
+                  key={`${badge.paramKey}-${badge.value}`}
+                  href={filter ? getFilterRemovalUrl(currentParams, filter) : undefined}
+                  label={badge.label}
+                  onRemove={() => filter && actions.toggleFilter(filter)}
+                />
+              );
+            })}
+            {priceFilter ? (
               <FilterBadge
-                key={`${badge.paramKey}-${badge.value}`}
-                href={filter ? getFilterRemovalUrl(currentParams, filter) : undefined}
-                label={badge.label}
-                onRemove={() => filter && actions.toggleFilter(filter)}
+                href={getFilterRemovalUrl(currentParams, { price: priceFilter })}
+                label={formatPriceRangeLabel(priceMin, priceMax, priceRange?.currencyCode)}
+                onRemove={() => applyPrice(null, null)}
               />
-            );
-          })}
-          {priceFilter ? (
-            <FilterBadge
-              href={getFilterRemovalUrl(currentParams, { price: priceFilter })}
-              label={formatPriceRangeLabel(priceMin, priceMax, priceRange?.currencyCode)}
-              onRemove={() => applyPrice(null, null)}
-            />
-          ) : null}
+            ) : null}
+          </div>
         </div>
       ) : null}
 
@@ -149,7 +217,7 @@ export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilte
             />
             <button
               aria-label="Apply price"
-              className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
               onClick={() => applyPrice(parsePriceValue(minInput), parsePriceValue(maxInput))}
               type="button"
             >
@@ -192,7 +260,7 @@ export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilte
                 })}
               </div>
             ) : (
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-1">
                 {filter.values.map((value) => {
                   const isSelected = isFilterInputActive(state.filters, value.input);
                   return (
@@ -226,8 +294,10 @@ interface FilterSectionProps {
 
 function FilterSection({ children, title }: FilterSectionProps) {
   return (
-    <div className="flex flex-col gap-2.5">
-      <span className="text-base font-semibold text-muted-foreground">{title}</span>
+    <div className="flex flex-col gap-3">
+      <span className="text-xs font-medium tracking-[0.1em] uppercase text-muted-foreground">
+        {title}
+      </span>
       {children}
     </div>
   );
@@ -241,7 +311,7 @@ interface FilterBadgeProps {
 
 function FilterBadge({ href, label, onRemove }: FilterBadgeProps) {
   const className =
-    "inline-flex cursor-pointer items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/25";
+    "inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/15";
   const content = (
     <>
       {label}
@@ -289,7 +359,7 @@ function FilterOption({ count, href, label, onClick, pending, selected }: Filter
       onKeyDown={pressOnSpace}
       role="button"
       data-selected={selected}
-      className="flex items-center justify-between text-left text-sm text-muted-foreground transition-colors hover:text-foreground data-[selected=true]:font-medium"
+      className="flex min-h-10 items-center justify-between rounded-lg px-2 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[selected=true]:bg-accent/70 data-[selected=true]:font-medium data-[selected=true]:text-primary"
       onClick={onClick}
     >
       <span>
@@ -299,9 +369,9 @@ function FilterOption({ count, href, label, onClick, pending, selected }: Filter
       {pending || selected ? (
         <span className="flex size-3.5 shrink-0 items-center justify-center overflow-hidden">
           {pending ? (
-            <LoaderCircleIcon className="size-3.5 animate-spin text-muted-foreground" />
+            <LoaderCircleIcon className="size-3.5 animate-spin text-primary" />
           ) : (
-            <CheckIcon className="size-3.5 text-muted-foreground" />
+            <CheckIcon className="size-3.5 text-primary" />
           )}
         </span>
       ) : null}
@@ -319,7 +389,7 @@ interface PriceInputProps {
 
 function PriceInput({ currencyCode, label, onChange, placeholder, value }: PriceInputProps) {
   return (
-    <div className="flex h-8 flex-1 items-center rounded-lg bg-input px-2.5">
+    <div className="flex h-10 flex-1 items-center rounded-lg border border-border bg-card px-2.5 focus-within:border-primary/50">
       <span className="text-base text-muted-foreground md:text-sm">
         {currencyCode ? formatCurrencySymbol(currencyCode) : null}
       </span>
@@ -374,7 +444,7 @@ function formatPriceRangeLabel(
     currencyCode
       ? formatPrice({ amount: String(value), currencyCode })
       : new Intl.NumberFormat(shopConfig.localization.locale).format(value);
-  if (min !== null && max !== null) return `${format(min)} - ${format(max)}`;
+  if (min !== null && max !== null) return `${format(min)} – ${format(max)}`;
   if (min !== null) return `From ${format(min)}`;
   return `Up to ${format(max ?? 0)}`;
 }

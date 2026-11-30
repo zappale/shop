@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { ArrowRightIcon } from "lucide-react";
 
 import { Image } from "@/components/ui/image";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
@@ -21,14 +22,17 @@ export function CollectionCard({
   return (
     <Link
       aria-label={`${viewCollectionLabel}: ${title}`}
-      className={cn("flex flex-col h-full overflow-hidden", className)}
+      className={cn("group flex h-full flex-col gap-3 overflow-hidden", className)}
       href={`/collections/${handle}`}
     >
-      <div data-slot="collection-card-image" className="relative aspect-square overflow-hidden">
+      <div
+        data-slot="collection-card-image"
+        className="relative aspect-square overflow-hidden rounded-xl border border-border/60 bg-card transition-colors duration-300 group-hover:border-primary/30"
+      >
         {thumbnail ? (
           <Image
             alt={thumbnail.altText || title}
-            className="object-cover"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
             fill
             sizes="100vw"
             src={thumbnail.url}
@@ -37,12 +41,21 @@ export function CollectionCard({
           <ImagePlaceholder className="size-full" />
         )}
       </div>
-      <h2
-        data-slot="collection-card-title"
-        className="py-2.5 text-sm font-medium text-foreground line-clamp-1"
-      >
-        {title}
-      </h2>
+      <div className="grid gap-0.5">
+        <h2
+          data-slot="collection-card-title"
+          className="line-clamp-1 font-serif text-xl font-medium text-foreground transition-colors group-hover:text-primary sm:text-2xl"
+        >
+          {title}
+        </h2>
+        <span className="inline-flex items-center gap-1 text-xs font-medium tracking-[0.06em] uppercase text-muted-foreground transition-colors group-hover:text-primary">
+          <span>Explore</span>
+          <ArrowRightIcon
+            className="size-3 transition-transform duration-200 group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </span>
+      </div>
     </Link>
   );
 }

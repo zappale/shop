@@ -163,8 +163,9 @@ export async function fetchCollectionResults({
 }
 
 export async function getAllProductsCollection(): Promise<Collection> {
-  const title = "Products";
-  const description = "";
+  const title = "All Jewelry";
+  const description =
+    "Explore our full lineup of layering necklaces, delicate bracelets, sculptural rings, earrings, and anklets.";
   return {
     handle: ALL_PRODUCTS_HANDLE,
     title,
@@ -172,7 +173,7 @@ export async function getAllProductsCollection(): Promise<Collection> {
     image: null,
     path: `/collections/${ALL_PRODUCTS_HANDLE}`,
     seo: {
-      description: `Browse every product at ${shopConfig.site.name}: compare prices and check availability.`,
+      description: `Browse every jewelry piece at ${shopConfig.site.name}: compare prices and check availability.`,
       title,
     },
   };
@@ -203,7 +204,7 @@ export async function getCollectionMetadata(handle: string): Promise<Metadata> {
 export async function getAllProductsMetadata(): Promise<Metadata> {
   return browseMetadata(
     ALL_PRODUCTS_HANDLE,
-    "Products",
+    "All Jewelry",
     describeCollection(await getAllProductsCollection()),
   );
 }

@@ -14,11 +14,11 @@ export async function CartIcon() {
 export function CartIconFallback() {
   return (
     <Link
-      className="flex items-center justify-center gap-1.5 max-md:size-11 text-foreground"
+      className="flex items-center justify-center gap-1.5 rounded-full max-md:size-11 md:size-9 text-foreground"
       href="/cart"
       prefetch={false}
     >
-      <HandbagIcon className="size-5" />
+      <HandbagIcon className="size-5" strokeWidth={1.75} />
       <span className="sr-only">Cart</span>
     </Link>
   );

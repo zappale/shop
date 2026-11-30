@@ -103,7 +103,7 @@ function QuickBuyForm({ title, variantId }: Omit<QuickBuyProps, "product">) {
   return (
     <form
       {...form}
-      className="relative z-10 mt-2.5 grid gap-2.5"
+      className="relative z-10 mt-auto grid gap-2.5 pt-2.5"
       onSubmit={canCheckoutNatively ? undefined : onSubmit}
     >
       <input type="hidden" {...register("merchandiseId", {})} />
@@ -112,7 +112,7 @@ function QuickBuyForm({ title, variantId }: Omit<QuickBuyProps, "product">) {
         {...register("addToCart", {})}
         aria-busy={isOpeningCheckout || undefined}
         aria-label={`${label}: ${title}`}
-        className="h-11 w-full gap-1 px-2.5 text-center leading-tight whitespace-normal"
+        className="h-11 w-full gap-1.5 px-3 text-center text-xs leading-tight whitespace-normal sm:text-sm"
         disabled={
           !canBuy || quickBuy.isBuyingNow || (!canCheckoutNatively && quickBuy.isUpdatingCart)
         }

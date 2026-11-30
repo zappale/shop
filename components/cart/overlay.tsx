@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, XIcon } from "lucide-react";
+import { HandbagIcon, Loader2, XIcon } from "lucide-react";
 import { type Ref, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { useCart } from "@/lib/cart/client";
 import { useCartDrawer } from "./context";
 import { DiscountForm } from "./discount-form";
 import { CartLineItems } from "./line-item";
+import { ShippingProgress } from "./shipping-progress";
 import { CartCheckout, CartTotal } from "./summary";
 import { CartWarnings } from "./warnings";
 
@@ -24,7 +25,7 @@ function CartCountBadge() {
   const count = useCart((state) => state.data.totalQuantity);
   if (count === 0) return null;
   return (
-    <span className="flex size-5 items-center justify-center rounded-full bg-foreground text-xs text-background">
+    <span className="flex min-w-5 h-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground tabular-nums">
       {count}
     </span>
   );
@@ -42,19 +43,21 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
   return (
     <Sheet open={isOverlayOpen} onOpenChange={setOverlayOpen}>
       <SheetContent
-        className="gap-0 p-0"
+        className="gap-0 bg-background p-0"
         closeButton={false}
         initialFocus={
           checkoutFallback === "checkout-retry"
             ? () => (checkoutButton.current?.disabled ? null : checkoutButton.current)
             : undefined
         }
-        overlay={false}
+        overlay
         side="right"
       >
-        <div className="flex h-16 shrink-0 items-center justify-between gap-2 px-2.5">
-          <div className="flex items-center gap-1.5">
-            <SheetTitle className="font-normal text-xl leading-4">{title}</SheetTitle>
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border/70 px-5">
+          <div className="flex items-center gap-2">
+            <SheetTitle className="font-serif text-2xl font-normal leading-none">
+              {title}
+            </SheetTitle>
             <CartCountBadge />
           </div>
           <SheetClose
@@ -78,47 +81,64 @@ function OverlayContent({ checkoutButton }: { checkoutButton: Ref<HTMLButtonElem
   const { checkoutFallback, setOverlayOpen } = useCartDrawer();
   const isRetry = checkoutFallback === "checkout-retry";
   const checkoutNotice = checkoutFallback ? (
-    <p className="text-sm text-muted-foreground" role="status">
+    <p
+      className="rounded-xl border border-border/70 bg-secondary/50 px-3.5 py-2.5 text-sm text-muted-foreground"
+      role="status"
+    >
       {cart.lines.nodes.length > 0
         ? isRetry
-          ? "Checkout didn’t open. Your items are in the cart."
+          ? "Checkout didn’t open. Your items are in the bag."
           : "Checkout didn’t open. Review your items before checking out."
         : "Checkout didn’t open. Try adding the item again."}
     </p>
   ) : null;
   if ((isLoading || hasPendingLines) && cart.lines.nodes.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center gap-2.5" role="status">
-        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        {isLoading ? "Loading cart…" : "Updating cart…"}
+      <div
+        className="flex h-full items-center justify-center gap-2.5 text-sm text-muted-foreground"
+        role="status"
+      >
+        <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
+        {isLoading ? "Loading bag…" : "Updating bag…"}
       </div>
     );
   }
   if (cart.lines.nodes.length === 0) {
     return (
-      <div className="flex h-full flex-col gap-5 px-2.5">
+      <div className="flex h-full flex-col gap-5 px-5 py-6">
         {checkoutNotice}
         <CartWarnings />
-        <div className="flex flex-1 flex-col items-center justify-center text-center">
-          <h3 className="mb-6 text-2xl">Your cart is empty</h3>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+          <div className="flex size-14 items-center justify-center rounded-full bg-secondary text-primary">
+            <HandbagIcon className="size-6" strokeWidth={1.5} />
+          </div>
+          <div className="grid gap-1.5">
+            <h3 className="font-serif text-2xl font-normal text-foreground">
+              Your jewelry bag is empty
+            </h3>
+            <p className="max-w-xs text-sm text-muted-foreground">
+              Explore everyday chains, rings, and bracelets—complimentary US shipping starts at $50.
+            </p>
+          </div>
           <Button
-            className="h-12 px-8"
+            className="mt-2 h-12 px-8"
             render={<Link href="/collections/all" onNavigate={() => setOverlayOpen(false)} />}
           >
-            Continue Shopping
+            Shop All Jewelry
           </Button>
         </div>
       </div>
     );
   }
   return (
-    <div className="flex h-full flex-col">
-      <div className="grid flex-1 content-start gap-5 overflow-y-auto px-2.5 py-5">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="grid flex-1 content-start gap-5 overflow-y-auto px-5 py-5">
+        <ShippingProgress cart={cart} />
         {checkoutNotice}
         <CartWarnings />
         <CartLineItems lines={cart.lines.nodes} />
       </div>
-      <footer className="grid gap-2.5 px-2.5 pt-5 pb-2.5">
+      <footer className="grid gap-3 border-t border-border/70 bg-card px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <CartTotal cart={cart} />
         <CartCheckout label={isRetry ? "Retry checkout" : undefined} ref={checkoutButton} />
         <DiscountForm cart={cart} />

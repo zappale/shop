@@ -2,7 +2,7 @@
 
 import { getShopPayButtonUrl } from "@shopify/hydrogen";
 import { cn } from "cn";
-import { Loader2, MinusIcon, PlusIcon } from "lucide-react";
+import { HandbagIcon, Loader2, MinusIcon, PlusIcon } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
 import { useCartDrawer } from "@/components/cart/context";
@@ -167,13 +167,13 @@ export function BuyButtons({
         {quantityPicker ? (
           <div
             aria-label="Item quantity"
-            className="grid h-12 w-32 shrink-0 grid-cols-[3rem_2rem_3rem] rounded-lg bg-background ring-1 ring-border ring-inset"
+            className="grid h-12 w-32 shrink-0 grid-cols-[3rem_2rem_3rem] rounded-full bg-card ring-1 ring-border ring-inset"
             role="group"
           >
             <button
               type="button"
               aria-label="Decrease quantity"
-              className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex size-12 cursor-pointer items-center justify-center rounded-full p-0 transition-colors enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
               disabled={quantity === 1 || isPurchasePending}
               onClick={() => setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))}
             >
@@ -189,7 +189,7 @@ export function BuyButtons({
             <button
               type="button"
               aria-label="Increase quantity"
-              className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex size-12 cursor-pointer items-center justify-center rounded-full p-0 transition-colors enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
               disabled={quantity === 99 || isPurchasePending}
               onClick={() => setQuantity((currentQuantity) => Math.min(99, currentQuantity + 1))}
             >
@@ -199,7 +199,7 @@ export function BuyButtons({
         ) : null}
         <Button
           {...buyNowButton}
-          className="h-12 min-w-36 flex-1 px-3"
+          className="h-12 min-w-36 flex-1 px-4"
           ref={stickyMobile ? setInlineBuyButton : undefined}
         >
           {buyNowContent}
@@ -219,7 +219,7 @@ export function BuyButtons({
           aria-disabled={shopPayUrl ? undefined : true}
           aria-label="Buy with Shop Pay"
           className={cn(
-            "flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-shop px-4 text-white transition-colors hover:bg-shop/85 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
+            "flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-shop px-4 text-white transition-colors hover:bg-shop/85 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
             !availableForSale && "invisible",
           )}
           data-selection-unresolved={isSelectionUnresolved}
@@ -247,18 +247,30 @@ export function BuyButtons({
         <div
           aria-label="Quick purchase"
           className={cn(
-            "fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-background px-5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] lg:hidden",
+            "fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2.5 border-t border-border/80 bg-background/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(30,21,24,0.08)] backdrop-blur-md lg:hidden",
             shopConfig.agent.isEnabled && "bottom-20",
           )}
           role="region"
         >
-          <span className="font-medium text-sm tabular-nums">
+          <span className="shrink-0 text-base font-semibold text-foreground tabular-nums">
             {quantity > 1 ? `${quantity} × ` : null}
             {formatPrice(selectedPlan?.price ?? selectedVariant.price)}
           </span>
-          <Button {...buyNowButton} className="h-12 min-w-36 px-3">
-            {buyNowContent}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              {...register("addToCart", {})}
+              aria-label="Add to Cart"
+              className="h-11 px-3.5"
+              disabled={!canAdd || isPurchasePending}
+              variant="outline"
+            >
+              <HandbagIcon className="size-4" aria-hidden="true" />
+              <span>Add</span>
+            </Button>
+            <Button {...buyNowButton} className="h-11 min-w-28 px-4">
+              {buyNowContent}
+            </Button>
+          </div>
         </div>
       ) : null}
     </form>

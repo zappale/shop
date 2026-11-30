@@ -3,6 +3,7 @@ import { type ReactNode, Suspense } from "react";
 import { ProductCard } from "@/components/product-card/product-card";
 import { QuickBuyProvider } from "@/components/product-card/quick-buy";
 import { ProductsGridSkeleton } from "@/components/product/products-grid";
+import { Link } from "@/components/ui/link";
 import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { BrowseResults, BrowseState, SortValue } from "@/lib/collections/types";
 
@@ -72,11 +73,19 @@ function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
   if (products.length === 0) {
     const query = source.type === "search" ? source.query : undefined;
     return (
-      <div className="py-10 text-center">
-        <h2 className="mb-2 text-2xl">No products found</h2>
-        <p className="text-muted-foreground">
-          {query ? `We couldn't find any products matching "${query}"` : "No products available"}
+      <div className="grid justify-items-center gap-3 rounded-2xl border border-border/70 bg-card px-6 py-14 text-center">
+        <h2 className="font-serif text-3xl font-normal text-foreground">No pieces found</h2>
+        <p className="max-w-md text-sm text-muted-foreground">
+          {query
+            ? `We couldn't find any jewelry matching "${query}". Try adjusting your search or clearing filters.`
+            : "No jewelry matches your current selection. Try clearing your filters or browsing all pieces."}
         </p>
+        <Link
+          href="/collections/all"
+          className="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          Shop all jewelry
+        </Link>
       </div>
     );
   }
@@ -93,7 +102,7 @@ function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
             fetchPriority={index === 0 ? "high" : undefined}
             loading={index < 2 ? "eager" : "lazy"}
             product={product}
-            outOfStockText="Out of Stock"
+            outOfStockText="Sold Out"
             quickShopText="Choose options"
           />
         ))}

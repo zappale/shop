@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { ArrowRightIcon } from "lucide-react";
 import { Suspense } from "react";
 
 import { ProductCard, ProductCardSkeleton } from "@/components/product-card/product-card";
@@ -7,13 +8,16 @@ import { Link } from "@/components/ui/link";
 import { getSearchIndexProducts } from "@/lib/product/server";
 
 interface ProductsGridSkeletonProps {
-  count: number;
   className?: string;
+  count: number;
 }
 
-export function ProductsGridSkeleton({ count, className }: ProductsGridSkeletonProps) {
+export function ProductsGridSkeleton({ className, count }: ProductsGridSkeletonProps) {
   return (
-    <div className={cn("grid grid-cols-2 gap-5 lg:grid-cols-4", className)}>
+    <div
+      aria-busy="true"
+      className={cn("grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-5 lg:grid-cols-4", className)}
+    >
       {Array.from({ length: count }, (_, index) => (
         <ProductCardSkeleton key={index} quickBuy />
       ))}
@@ -24,28 +28,43 @@ export function ProductsGridSkeleton({ count, className }: ProductsGridSkeletonP
 interface ProductsGridProps {
   collectionUrl?: string;
   eagerCount?: number;
+  eyebrow?: string;
   limit: number;
   title: string;
 }
 
-export function ProductsGrid({ collectionUrl, eagerCount = 0, limit, title }: ProductsGridProps) {
+export function ProductsGrid({
+  collectionUrl,
+  eagerCount = 0,
+  eyebrow,
+  limit,
+  title,
+}: ProductsGridProps) {
   return (
-    <div className="grid gap-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl sm:text-3xl">{title}</h2>
+    <section className="grid gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="grid gap-1">
+          {eyebrow ? (
+            <p className="text-xs font-medium tracking-[0.16em] uppercase text-brand-gold">
+              {eyebrow}
+            </p>
+          ) : null}
+          <h2 className="font-serif text-3xl font-normal text-foreground sm:text-4xl">{title}</h2>
+        </div>
         {collectionUrl && (
           <Link
             href={collectionUrl}
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
-            View All
+            <span>View All</span>
+            <ArrowRightIcon className="size-4" aria-hidden="true" />
           </Link>
         )}
       </div>
       <Suspense fallback={<ProductsGridSkeleton count={limit} />}>
-        <ProductsGridContent eagerCount={eagerCount} limit={limit} outOfStockText="Out of Stock" />
+        <ProductsGridContent eagerCount={eagerCount} limit={limit} outOfStockText="Sold Out" />
       </Suspense>
-    </div>
+    </section>
   );
 }
 
@@ -67,7 +86,7 @@ async function ProductsGridContent({
   const priorityIndex = eagerCount > 1 && products[1]?.featuredImage ? 1 : 0;
   return (
     <QuickBuyProvider>
-      <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-5 lg:grid-cols-4">
         {products.map((product, index) => (
           <ProductCard
             key={product.id}

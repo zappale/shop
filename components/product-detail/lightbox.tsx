@@ -1,8 +1,8 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { XIcon, ZoomInIcon } from "lucide-react";
+import { createContext, type ReactNode, useCallback, useContext, useState } from "react";
 
 import { Image } from "@/components/ui/image";
 import type { Image as ImageType } from "@/lib/media/types";
@@ -19,9 +19,9 @@ export function Lightbox({ label, children }: { label: string; children: ReactNo
 
       <DialogPrimitive.Root open={activeImage !== null} onOpenChange={(open) => !open && close()}>
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Backdrop className="fixed inset-0 z-60 bg-black/30 backdrop-blur-sm data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0" />
+          <DialogPrimitive.Backdrop className="fixed inset-0 z-60 bg-foreground/55 backdrop-blur-sm data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0" />
           <DialogPrimitive.Popup
-            className="fixed inset-0 z-60 flex items-center justify-center p-10 outline-none data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0"
+            className="fixed inset-0 z-60 flex items-center justify-center p-4 outline-none sm:p-10 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0"
             aria-describedby={undefined}
             onClick={(e) => {
               if (e.target === e.currentTarget) close();
@@ -29,15 +29,20 @@ export function Lightbox({ label, children }: { label: string; children: ReactNo
           >
             <DialogPrimitive.Title className="sr-only">{`${label} enlarged`}</DialogPrimitive.Title>
 
-            <DialogPrimitive.Close className="pointer-events-auto absolute top-4 right-4 z-10 rounded-full bg-black/50 p-2 text-white transition-opacity hover:opacity-80 focus:ring-2 focus:ring-white focus:outline-hidden">
+            <DialogPrimitive.Close className="pointer-events-auto absolute top-4 right-4 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full bg-background/95 text-foreground shadow-md transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden">
               <XIcon className="size-5" />
               <span className="sr-only">Close</span>
             </DialogPrimitive.Close>
 
             {activeImage && (
               <div
-                className="pointer-events-none relative h-full max-w-full bg-background"
-                style={{ aspectRatio: `${activeImage.width} / ${activeImage.height}` }}
+                className="pointer-events-none relative max-h-[84dvh] w-full max-w-[min(92vw,48rem)] overflow-hidden rounded-2xl bg-card shadow-2xl"
+                style={{
+                  aspectRatio:
+                    activeImage.width && activeImage.height
+                      ? `${activeImage.width} / ${activeImage.height}`
+                      : "1 / 1",
+                }}
               >
                 <Image
                   src={activeImage.url}
@@ -63,9 +68,16 @@ export function LightboxTrigger({ image, children }: { image: ImageType; childre
     <button
       type="button"
       onClick={() => open?.(image)}
-      className="relative h-full w-full cursor-zoom-in"
+      aria-label={`Zoom image: ${image.altText || "Product photo"}`}
+      className="group/zoom relative block size-full cursor-zoom-in text-left"
     >
       {children}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full border border-border/60 bg-background/88 text-foreground shadow-xs backdrop-blur-xs transition-opacity duration-200 lg:opacity-0 lg:group-hover/zoom:opacity-100"
+      >
+        <ZoomInIcon className="size-4" />
+      </span>
     </button>
   );
 }

@@ -70,7 +70,7 @@ export function QuickShop({
         render={
           <Button
             aria-label={`${label}: ${title}`}
-            className="relative z-10 mt-2.5 min-h-11 w-full px-2.5 whitespace-normal"
+            className="relative z-10 mt-auto min-h-11 w-full px-3 pt-0 text-xs whitespace-normal sm:text-sm"
             type="button"
             variant="outline"
           />

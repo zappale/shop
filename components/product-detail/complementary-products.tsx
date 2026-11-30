@@ -24,7 +24,7 @@ export async function ComplementaryProducts({
           <li key={product.id}>
             <Link
               href={`/products/${product.handle}`}
-              className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border p-2.5 transition-colors hover:border-foreground/30"
+              className="flex cursor-pointer items-center gap-3 rounded-xl border border-border/70 bg-card p-2.5 transition-colors hover:border-primary/40 hover:bg-accent/40"
             >
               {product.featuredImage ? (
                 <Image

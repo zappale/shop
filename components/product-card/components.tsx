@@ -11,7 +11,7 @@ function ProductCard({ className, children, ...props }: ComponentProps<"article"
   return (
     <article
       data-slot="product-card"
-      className={cn("relative flex flex-col h-full overflow-hidden", className)}
+      className={cn("group relative flex h-full flex-col overflow-hidden", className)}
       {...props}
     >
       {children}
@@ -23,7 +23,7 @@ function ProductCardImageContainer({ className, children, ...props }: ComponentP
   return (
     <div
       data-slot="product-card-image-container"
-      className={cn("flex flex-col", className)}
+      className={cn("flex flex-1 flex-col", className)}
       {...props}
     >
       {children}
@@ -35,8 +35,8 @@ interface ProductCardImageProps {
   alt: string;
   children?: ReactNode;
   className?: string;
-  height?: number;
   fetchPriority?: "high";
+  height?: number;
   loading?: "eager" | "lazy";
   outOfStock?: boolean;
   outOfStockText?: string;
@@ -48,8 +48,8 @@ function ProductCardImage({
   alt,
   children,
   className,
-  height,
   fetchPriority,
+  height,
   loading = "lazy",
   outOfStock = false,
   outOfStockText,
@@ -59,14 +59,17 @@ function ProductCardImage({
   return (
     <div
       data-slot="product-card-image"
-      className={cn("relative aspect-square overflow-hidden", className)}
+      className={cn(
+        "relative aspect-square overflow-hidden rounded-xl border border-border/60 bg-card transition-colors duration-300 group-hover:border-primary/30",
+        className,
+      )}
     >
       {src ? (
         <Image
           src={src}
           alt={alt}
           {...(width && height ? { height, width } : { fill: true })}
-          className="absolute inset-0 size-full object-cover"
+          className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           fetchPriority={fetchPriority}
           loading={loading}
           sizes="100vw"
@@ -75,8 +78,8 @@ function ProductCardImage({
         <ImagePlaceholder className="size-full" />
       )}
       {outOfStock && (
-        <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-          <span className="text-destructive-foreground font-medium text-xs px-2 py-1 bg-destructive rounded">
+        <div className="absolute inset-0 flex items-center justify-center bg-foreground/35 backdrop-blur-[1px]">
+          <span className="rounded-full bg-background/95 px-3 py-1 text-xs font-medium tracking-[0.06em] uppercase text-foreground shadow-xs">
             {outOfStockText}
           </span>
         </div>
@@ -90,7 +93,7 @@ function ProductCardContent({ className, children, ...props }: ComponentProps<"d
   return (
     <div
       data-slot="product-card-content"
-      className={cn("flex flex-col flex-1 py-2.5", className)}
+      className={cn("flex flex-1 flex-col gap-1.5 pt-3 pb-0.5", className)}
       {...props}
     >
       {children}
@@ -102,7 +105,10 @@ function ProductCardTitle({ className, children, ...props }: ComponentProps<"h3"
   return (
     <h3
       data-slot="product-card-title"
-      className={cn("text-sm font-medium text-foreground line-clamp-1", className)}
+      className={cn(
+        "line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary",
+        className,
+      )}
       {...props}
     >
       {children}
@@ -112,20 +118,20 @@ function ProductCardTitle({ className, children, ...props }: ComponentProps<"h3"
 
 interface ProductCardPriceProps {
   amount: string;
-  currencyCode: string;
-  maxAmount?: string;
+  className?: string;
   compareAtAmount?: string;
   compareAtCurrencyCode?: string;
-  className?: string;
+  currencyCode: string;
+  maxAmount?: string;
 }
 
 function ProductCardPrice({
   amount,
-  currencyCode,
-  maxAmount,
+  className,
   compareAtAmount,
   compareAtCurrencyCode,
-  className,
+  currencyCode,
+  maxAmount,
 }: ProductCardPriceProps) {
   const isRange = maxAmount != null && maxAmount !== amount;
   // A range's per-variant discounts differ, so a single compare-at would be misleading.
@@ -134,14 +140,18 @@ function ProductCardPrice({
     <div data-slot="product-card-price" className={cn(className)}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="inline-flex items-baseline gap-x-1 text-sm text-foreground">
-          <Price amount={amount} currencyCode={currencyCode} className="text-sm text-foreground" />
+          <Price
+            amount={amount}
+            currencyCode={currencyCode}
+            className="text-sm font-semibold text-foreground"
+          />
           {isRange && (
             <>
-              <span>–</span>
+              <span className="text-muted-foreground">–</span>
               <Price
                 amount={maxAmount}
                 currencyCode={currencyCode}
-                className="text-sm text-foreground"
+                className="text-sm font-semibold text-foreground"
               />
             </>
           )}
@@ -151,7 +161,7 @@ function ProductCardPrice({
             <Price
               amount={compareAtAmount}
               currencyCode={compareAtCurrencyCode}
-              className="text-xs text-muted-foreground line-through"
+              className="text-xs font-normal text-muted-foreground line-through"
             />
             <DiscountBadge percent={discountPercent} />
           </>
@@ -167,12 +177,17 @@ function ProductCardSkeleton({ className, quickBuy }: { className?: string; quic
       data-slot="product-card-skeleton"
       className={cn("flex flex-col overflow-hidden", className)}
     >
-      <ImagePlaceholder className="aspect-square animate-pulse" />
-      <div className="py-2.5 h-12 box-content grid gap-2">
-        <div className="h-4 w-full bg-accent animate-pulse" />
-        <div className="h-4 w-12 bg-accent animate-pulse" />
+      <ImagePlaceholder className="aspect-square animate-pulse rounded-xl border border-border/50" />
+      <div className="grid gap-1.5 pt-3 pb-0.5">
+        <div className="grid min-h-[2.5rem] content-start gap-1.5">
+          <div className="h-4 w-full animate-pulse rounded bg-accent" />
+          <div className="h-4 w-2/3 animate-pulse rounded bg-accent" />
+        </div>
+        <div className="h-4 w-16 animate-pulse rounded bg-accent" />
       </div>
-      {quickBuy ? <div className="h-11 w-full animate-pulse rounded-lg bg-accent" /> : null}
+      {quickBuy ? (
+        <div className="mt-2.5 h-11 w-full animate-pulse rounded-full bg-accent" />
+      ) : null}
     </div>
   );
 }

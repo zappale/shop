@@ -1,47 +1,73 @@
+import { ChevronRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { CollectionCard } from "@/components/collections/collection-card";
 import { Container } from "@/components/ui/container";
+import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { Sections } from "@/components/ui/sections";
+import { getFeaturedCollections } from "@/lib/collections";
 import { getCollectionsListing } from "@/lib/collections/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const title = "Collections";
-  const description = "Browse products by collection.";
+  const description =
+    "Explore Zappale jewelry collections including necklaces, bracelets, earrings, rings, and anklets.";
   return {
-    title,
-    description,
     alternates: buildAlternates({
       pathname: "/collections",
     }),
+    description,
     openGraph: buildOpenGraph({
-      title,
       description,
-      url: "/collections",
+      title,
       type: "website",
+      url: "/collections",
     }),
+    title,
     twitter: {
       card: "summary_large_image",
-      title,
       description,
       images: ["/og-default.png"],
+      title,
     },
   };
 }
 
 export default async function CollectionsPage() {
-  const collections = await getCollectionsListing({});
+  const allCollections = await getCollectionsListing({});
+  const featured = getFeaturedCollections(allCollections);
+  const collections = featured.length > 0 ? featured : allCollections;
   const viewCollectionLabel = "View this collection";
+
   return (
-    <Page className="pt-2.5 md:pt-10">
+    <Page className="pt-5 md:pt-10">
       <Container>
-        <Sections className="gap-5">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl">Collections</h1>
+        <Sections className="gap-8">
+          <header className="grid gap-2">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            >
+              <Link href="/" className="transition-colors hover:text-primary">
+                Home
+              </Link>
+              <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden="true" />
+              <span aria-current="page" className="font-medium text-foreground">
+                Collections
+              </span>
+            </nav>
+            <h1 className="font-serif text-3xl font-normal text-foreground sm:text-4xl md:text-5xl">
+              Collections
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Browse curated jewelry edits designed to layer effortlessly across every occasion.
+            </p>
+          </header>
 
           {collections.length > 0 ? (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
               {collections.map((collection) => (
                 <CollectionCard
                   key={collection.handle}

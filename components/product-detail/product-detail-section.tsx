@@ -1,5 +1,12 @@
 import { cn } from "cn";
-import { MinusIcon, PlusIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  HelpCircleIcon,
+  MinusIcon,
+  PlusIcon,
+  ShieldCheckIcon,
+  TruckIcon,
+} from "lucide-react";
 import { type ReactNode, Suspense } from "react";
 
 import { BundleComponents, BundleParents } from "@/components/product-detail/bundle-components";
@@ -27,6 +34,7 @@ import { ProductSchema } from "@/components/product-detail/schema";
 import { BreadcrumbSchema } from "@/components/schema/breadcrumb-schema";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Link } from "@/components/ui/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { shopConfig } from "@/lib/config";
@@ -38,8 +46,7 @@ import {
   toProductFormInput,
   toStaticOptionGroups,
 } from "@/lib/product";
-import { type SelectedOptions } from "@/lib/product/types";
-import type { ProductDetails, ProductVariant } from "@/lib/product/types";
+import type { ProductDetails, ProductVariant, SelectedOptions } from "@/lib/product/types";
 
 export function ProductDetailSection({
   product,
@@ -54,16 +61,16 @@ export function ProductDetailSection({
     <>
       <ProductSchema
         product={{
-          handle: product.handle,
-          title: product.title,
-          description: product.description,
-          images: product.images,
-          vendor: product.vendor,
-          currencyCode: product.currencyCode,
-          priceRange: product.priceRange,
-          offerCount: product.variantsCount,
           availableForSale: product.availableForSale,
+          currencyCode: product.currencyCode,
+          description: product.description,
+          handle: product.handle,
+          images: product.images,
+          offerCount: product.variantsCount,
+          priceRange: product.priceRange,
           sku: product.defaultVariantSku,
+          title: product.title,
+          vendor: product.vendor,
         }}
       />
       <ProductOpenGraph
@@ -73,12 +80,35 @@ export function ProductDetailSection({
       <BreadcrumbSchema
         items={[
           { name: shopConfig.site.name, path: "/" },
+          { name: "All Jewelry", path: "/collections/all" },
           { name: product.title, path: `/products/${product.handle}` },
         ]}
       />
-      <div className="grid gap-5 lg:grid-cols-10 lg:items-start" data-slot="product-details">
-        <ProductMediaArea product={product} selectedOptionsPromise={selectedOptionsPromise} />
-        <ProductInfoArea product={product} variantPromise={variantPromise} />
+      <div className="grid gap-0 lg:gap-6">
+        <nav
+          aria-label="Breadcrumb"
+          className="hidden flex-wrap items-center gap-1.5 text-xs text-muted-foreground lg:flex"
+        >
+          <Link href="/" className="transition-colors hover:text-primary">
+            Home
+          </Link>
+          <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden="true" />
+          <Link href="/collections/all" className="transition-colors hover:text-primary">
+            All Jewelry
+          </Link>
+          <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden="true" />
+          <span aria-current="page" className="font-medium text-foreground">
+            {product.title}
+          </span>
+        </nav>
+
+        <div
+          className="grid gap-6 lg:grid-cols-10 lg:items-start lg:gap-10"
+          data-slot="product-details"
+        >
+          <ProductMediaArea product={product} selectedOptionsPromise={selectedOptionsPromise} />
+          <ProductInfoArea product={product} variantPromise={variantPromise} />
+        </div>
       </div>
     </>
   );
@@ -110,7 +140,7 @@ function ProductMediaArea({
       className="lg:col-span-6"
       desktopSlot={
         // Color image is the LCP slot; a pulsing skeleton flashes harder than an empty image canvas.
-        <Suspense fallback={<div className="aspect-square w-full" />}>
+        <Suspense fallback={<div className="aspect-square w-full rounded-2xl bg-card" />}>
           <ResolvedColorImageGrid
             product={product}
             selectedOptionsPromise={selectedOptionsPromise}
@@ -120,7 +150,7 @@ function ProductMediaArea({
       mobileSlot={
         <Suspense
           fallback={
-            <div className="relative shrink-0 w-full snap-start snap-always overflow-hidden aspect-square" />
+            <div className="relative aspect-square w-full shrink-0 snap-start snap-always overflow-hidden bg-card" />
           }
         >
           <ResolvedColorImageCarousel
@@ -164,27 +194,62 @@ function ProductInfoArea({
   product: ProductDetails;
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
-  const { options, handle, descriptionHtml } = product;
+  const { descriptionHtml, handle, options } = product;
   const uniformStock = product.allVariantsInStock;
   const singleVariant = product.variantsCount === 1;
   const showBuyLabel = uniformStock && !singleVariant;
   const allInStock = product.defaultVariant?.availableForSale ?? product.availableForSale;
   const hasOptions = options.some((option) => option.values.length > 1);
   return (
-    <div className="grid gap-10 lg:sticky lg:top-20 lg:col-span-4">
+    <div className="grid gap-7 lg:sticky lg:top-22 lg:col-span-4">
       <div
-        className="grid data-[uniform-price=true]:gap-5 lg:data-[uniform-price=true]:gap-10"
+        className="grid gap-6 data-[uniform-price=true]:gap-6"
         data-uniform-price={product.hasUniformPricing}
       >
-        <div data-slot="product-info-header">
-          <h1 className="text-foreground text-3xl">{product.title}</h1>
-          {product.hasUniformPricing ? (
-            <ProductPrice
-              amount={product.priceRange.minVariantPrice.amount}
-              currencyCode={product.priceRange.minVariantPrice.currencyCode}
-              compareAtAmount={product.compareAtPriceRange?.minVariantPrice.amount}
-            />
-          ) : null}
+        <div data-slot="product-info-header" className="grid gap-2.5">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground lg:hidden"
+          >
+            <Link href="/" className="shrink-0 transition-colors hover:text-primary">
+              Home
+            </Link>
+            <ChevronRightIcon className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
+            <Link href="/collections/all" className="shrink-0 transition-colors hover:text-primary">
+              All Jewelry
+            </Link>
+          </nav>
+
+          <h1 className="font-serif text-3xl leading-[1.12] font-normal text-foreground sm:text-4xl">
+            {product.title}
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-3">
+            {product.hasUniformPricing ? (
+              <ProductPrice
+                amount={product.priceRange.minVariantPrice.amount}
+                currencyCode={product.priceRange.minVariantPrice.currencyCode}
+                compareAtAmount={product.compareAtPriceRange?.minVariantPrice.amount}
+              />
+            ) : null}
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
+                product.availableForSale
+                  ? "bg-positive/10 text-positive"
+                  : "bg-secondary text-muted-foreground",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "size-1.5 rounded-full",
+                  product.availableForSale ? "bg-positive" : "bg-muted-foreground",
+                )}
+              />
+              {product.availableForSale ? "In stock" : "Sold out"}
+            </span>
+          </div>
         </div>
 
         {singleVariant ? (
@@ -213,6 +278,36 @@ function ProductInfoArea({
             <ResolvedProductInfo product={product} variantPromise={variantPromise} />
           </Suspense>
         )}
+
+        <div className="grid gap-3 rounded-2xl border border-border/70 bg-card/80 p-4 text-xs text-muted-foreground">
+          <div className="flex items-start gap-2.5">
+            <TruckIcon className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
+            <span>
+              <strong className="font-medium text-foreground">Complimentary US shipping</strong> on
+              orders $50+ ($5.99 standard under $50).
+            </span>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
+            <span>
+              <strong className="font-medium text-foreground">Secure checkout</strong> powered by
+              Shopify, with PayPal Express and major cards.
+            </span>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <HelpCircleIcon className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
+            <span>
+              Questions or returns? Visit{" "}
+              <Link
+                href="/support"
+                className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+              >
+                Order help &amp; returns
+              </Link>
+              .
+            </span>
+          </div>
+        </div>
       </div>
 
       {!product.isGiftCard && shopConfig.pdp.bundles.isEnabled ? (
@@ -223,7 +318,10 @@ function ProductInfoArea({
         <ComplementaryProducts handle={handle} limit={4} title="Pairs Well With" />
       ) : null}
 
-      <ProductInfoDescription descriptionHtml={descriptionHtml} />
+      <ProductInfoDescription
+        className="border-t border-border/70 pt-6"
+        descriptionHtml={descriptionHtml}
+      />
     </div>
   );
 }
@@ -269,7 +367,7 @@ function ProductInfoContent({
 
   return (
     <ProductForm product={formProduct}>
-      <div className="grid gap-10">
+      <div className="grid gap-6">
         {!product.hasUniformPricing ? (
           <div data-slot="product-info-price">
             {priceSlot ?? <ProductFormPrice fallbackVariant={fallbackVariant} />}
@@ -293,10 +391,10 @@ function ProductInfoContent({
 }
 
 function ProductInfoFallback({
-  showLabel,
   allInStock,
   hasOptions,
   product,
+  showLabel,
 }: {
   allInStock: boolean;
   hasOptions: boolean;
@@ -304,7 +402,7 @@ function ProductInfoFallback({
   showLabel: boolean;
 }) {
   return (
-    <div className="grid gap-10">
+    <div className="grid gap-6">
       {!product.hasUniformPricing ? <div className="h-7" aria-hidden /> : null}
       {hasOptions ? (
         <ProductInfoOptions options={toStaticOptionGroups(product)} hideImages />
@@ -358,7 +456,7 @@ function GiftCardPurchaseFormFallback() {
           </div>
         </div>
       </div>
-      <div className="flex h-12 w-full cursor-not-allowed items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground opacity-50">
+      <div className="flex h-12 w-full cursor-not-allowed items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground opacity-50">
         Add to Cart
       </div>
     </div>
@@ -369,7 +467,7 @@ function QuantityPickerFallback() {
   return (
     <div
       aria-hidden="true"
-      className="grid h-12 w-32 shrink-0 grid-cols-[3rem_2rem_3rem] rounded-lg bg-background ring-1 ring-border ring-inset"
+      className="grid h-12 w-32 shrink-0 grid-cols-[3rem_2rem_3rem] rounded-full bg-card ring-1 ring-border ring-inset"
     >
       <span className="flex size-12 items-center justify-center opacity-50">
         <MinusIcon className="size-4 shrink-0" />
@@ -407,17 +505,17 @@ function BuyButtonsFallback({
       ) : null}
       <div className="flex flex-wrap gap-2.5">
         {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
-        <div className="flex h-12 min-w-36 flex-1 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground opacity-50">
+        <div className="flex h-12 min-w-36 flex-1 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground opacity-50">
           Buy now
         </div>
       </div>
-      <div className="flex h-12 items-center justify-center rounded-lg border border-border bg-background text-sm font-medium">
-        {showLabel ? (allInStock ? "Add to Cart" : "Out of Stock") : null}
+      <div className="flex h-12 items-center justify-center rounded-full border border-border bg-card text-sm font-medium">
+        {showLabel ? (allInStock ? "Add to Cart" : "Sold Out") : null}
       </div>
       {shopConfig.pdp.buyWithShop.isEnabled && !selectedPlan && !variant?.requiresSellingPlan ? (
         <div
           className={cn(
-            "flex h-12 items-center justify-center rounded-lg bg-shop px-4 text-white",
+            "flex h-12 items-center justify-center rounded-full bg-shop px-4 text-white",
             !allInStock && "invisible",
           )}
         >
@@ -430,49 +528,53 @@ function BuyButtonsFallback({
 
 export function ProductDetailSkeleton() {
   return (
-    <div aria-busy="true" className="grid gap-5 lg:grid-cols-10 lg:items-start">
-      <div className="lg:col-span-6">
-        {/* Media blocks stay static; a pulsing skeleton in the LCP slot flashes harder than an empty image canvas. */}
-        <div className="-mx-5 aspect-square w-[calc(100%+2.5rem)] bg-accent lg:hidden" />
-        <div className="hidden grid-cols-2 gap-2.5 lg:grid">
-          <div className="aspect-square w-full bg-accent" />
-          <div className="aspect-square w-full bg-accent" />
-          <div className="aspect-square w-full bg-accent" />
-          <div className="aspect-square w-full bg-accent" />
+    <div aria-busy="true" className="grid gap-6">
+      <Skeleton className="hidden h-4 w-56 lg:block" />
+      <div className="grid gap-6 lg:grid-cols-10 lg:items-start lg:gap-10">
+        <div className="lg:col-span-6">
+          {/* Media blocks stay static; a pulsing skeleton in the LCP slot flashes harder than an empty image canvas. */}
+          <div className="-mx-5 aspect-square w-[calc(100%+2.5rem)] bg-card lg:hidden" />
+          <div className="hidden aspect-square w-full rounded-2xl border border-border/50 bg-card lg:block" />
         </div>
-      </div>
-      <div className="grid gap-10 lg:sticky lg:top-20 lg:col-span-4">
-        <div className="grid gap-5 lg:gap-10">
-          <div>
-            <Skeleton className="h-9 w-3/4" />
-            <Skeleton className="h-7 w-24" />
-          </div>
-          <div className="grid gap-10">
-            <div className="grid gap-5">
-              <Skeleton className="h-5 w-32" />
-              <div className="grid gap-2.5">
-                <Skeleton className="h-5 w-16" />
-                <div className="flex flex-wrap gap-2">
-                  {["w-15", "w-16", "w-16", "w-15", "w-15"].map((width, index) => (
-                    <Skeleton key={index} className={cn("h-9.5 rounded-lg", width)} />
-                  ))}
+        <div className="grid gap-7 lg:sticky lg:top-22 lg:col-span-4">
+          <div className="grid gap-6">
+            <div className="grid gap-2.5">
+              <Skeleton className="h-9 w-3/4" />
+              <div className="flex items-center gap-3">
+                <Skeleton className="h-7 w-24" />
+                <Skeleton className="h-5 w-18 rounded-full" />
+              </div>
+            </div>
+            <div className="grid gap-6">
+              <div className="grid gap-5">
+                <Skeleton className="h-5 w-32" />
+                <div className="grid gap-2.5">
+                  <Skeleton className="h-5 w-16" />
+                  <div className="flex flex-wrap gap-2">
+                    {["w-15", "w-16", "w-16", "w-15", "w-15"].map((width, index) => (
+                      <Skeleton key={index} className={cn("h-10 rounded-full", width)} />
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div className="grid gap-2.5">
-              <div className="flex flex-wrap gap-2.5">
-                {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
-                <Skeleton className="h-12 min-w-36 flex-1" />
+              <div className="grid gap-2.5">
+                <div className="flex flex-wrap gap-2.5">
+                  {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
+                  <Skeleton className="h-12 min-w-36 flex-1 rounded-full" />
+                </div>
+                <Skeleton className="h-12 w-full rounded-full" />
+                {shopConfig.pdp.buyWithShop.isEnabled ? (
+                  <Skeleton className="h-12 w-full rounded-full" />
+                ) : null}
               </div>
-              <Skeleton className="h-12 w-full" />
-              {shopConfig.pdp.buyWithShop.isEnabled ? <Skeleton className="h-12 w-full" /> : null}
             </div>
+            <Skeleton className="h-28 w-full rounded-2xl" />
           </div>
-        </div>
-        <div className="grid gap-4">
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-5/6" />
+          <div className="grid gap-3 border-t border-border/70 pt-6">
+            <Skeleton className="h-5 w-36" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
+          </div>
         </div>
       </div>
     </div>

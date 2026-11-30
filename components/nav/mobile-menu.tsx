@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { ArrowRightIcon, Menu } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -9,7 +9,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { shopConfig } from "@/lib/config";
 import type { MenuItem } from "@/lib/menu/types";
 
 import { MenuLink } from "./menu-link";
@@ -17,43 +19,64 @@ import { MenuLink } from "./menu-link";
 export function MobileMenu({ items }: { items: MenuItem[] }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const defaultExpanded = items.filter((item) => item.items.length > 0).map((item) => item.id);
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
           <button
             type="button"
-            className="-ml-2 flex size-11 cursor-pointer items-center justify-center md:hidden"
+            className="-ml-2 flex size-11 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent md:hidden"
             aria-label="Menu"
           >
             <Menu className="size-5" />
           </button>
         }
       />
-      <SheetContent side="left" className="gap-0">
-        <div className="flex h-16 items-center px-5">
-          <SheetTitle className="text-lg font-semibold">Menu</SheetTitle>
+      <SheetContent side="left" className="gap-0 bg-background">
+        <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-border/70 px-5 pr-14">
+          <BrandMark className="size-6" />
+          <SheetTitle className="font-serif text-lg font-medium tracking-[0.14em] uppercase">
+            {shopConfig.site.name}
+          </SheetTitle>
         </div>
-        <nav className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
-          <MobileMenuList items={items} onLinkClick={close} />
+        <nav className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+          <MobileMenuList defaultExpanded={defaultExpanded} items={items} onLinkClick={close} />
         </nav>
+        <div className="border-t border-border/70 bg-secondary/50 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <p className="text-xs font-medium tracking-[0.04em] text-primary">
+            Complimentary US shipping on orders $50+
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Everyday demi-fine jewelry · Secure Shopify Checkout
+          </p>
+        </div>
       </SheetContent>
     </Sheet>
   );
 }
 
-function MobileMenuList({ items, onLinkClick }: { items: MenuItem[]; onLinkClick: () => void }) {
+function MobileMenuList({
+  defaultExpanded,
+  items,
+  onLinkClick,
+}: {
+  defaultExpanded: string[];
+  items: MenuItem[];
+  onLinkClick: () => void;
+}) {
   const hasAnyChildren = items.some((item) => item.items.length > 0);
 
   if (!hasAnyChildren) {
     return (
-      <ul className="flex flex-col gap-2.5">
+      <ul className="grid gap-1">
         {items.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} className="border-b border-border/50 last:border-b-0">
             <MenuLink
               url={item.url}
               onClick={onLinkClick}
-              className="flex min-h-11 items-center text-base transition-colors hover:text-muted-foreground"
+              className="flex min-h-12 items-center font-serif text-xl text-foreground transition-colors hover:text-primary"
             >
               {item.title}
             </MenuLink>
@@ -64,30 +87,33 @@ function MobileMenuList({ items, onLinkClick }: { items: MenuItem[]; onLinkClick
   }
 
   return (
-    <Accordion multiple className="w-full">
+    <Accordion defaultValue={defaultExpanded} multiple className="w-full">
       {items.map((item) =>
         item.items.length > 0 ? (
-          <AccordionItem key={item.id} value={item.id}>
-            <AccordionTrigger className="py-3 text-base">{item.title}</AccordionTrigger>
-            <AccordionContent>
+          <AccordionItem key={item.id} value={item.id} className="border-border/60">
+            <AccordionTrigger className="py-3.5 font-serif text-xl font-normal text-foreground hover:no-underline">
+              {item.title}
+            </AccordionTrigger>
+            <AccordionContent className="pb-4">
               <NestedItems items={item.items} onLinkClick={onLinkClick} />
               {item.url ? (
                 <MenuLink
                   url={item.url}
                   onClick={onLinkClick}
-                  className="mt-3 block text-xs font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground transition-colors"
+                  className="mt-3 inline-flex min-h-10 items-center gap-1.5 pl-3 text-xs font-medium tracking-[0.08em] uppercase text-primary transition-opacity hover:opacity-75"
                 >
-                  {`Show all ${item.title}`}
+                  <span>{`View all ${item.title}`}</span>
+                  <ArrowRightIcon className="size-3.5" aria-hidden="true" />
                 </MenuLink>
               ) : null}
             </AccordionContent>
           </AccordionItem>
         ) : (
-          <div key={item.id} className="border-b last:border-b-0">
+          <div key={item.id} className="border-b border-border/60 last:border-b-0">
             <MenuLink
               url={item.url}
               onClick={onLinkClick}
-              className="flex py-3 text-base transition-colors hover:text-muted-foreground"
+              className="flex min-h-12 items-center font-serif text-xl text-foreground transition-colors hover:text-primary"
             >
               {item.title}
             </MenuLink>
@@ -100,24 +126,24 @@ function MobileMenuList({ items, onLinkClick }: { items: MenuItem[]; onLinkClick
 
 function NestedItems({ items, onLinkClick }: { items: MenuItem[]; onLinkClick: () => void }) {
   return (
-    <ul className="flex flex-col gap-3 pl-3">
+    <ul className="grid gap-1 pl-3">
       {items.map((item) => (
-        <li key={item.id} className="space-y-2">
+        <li key={item.id} className="grid gap-1">
           <MenuLink
             url={item.url}
             onClick={onLinkClick}
-            className="block text-sm font-medium hover:opacity-70 transition-opacity"
+            className="flex min-h-10 items-center text-sm font-medium text-foreground/85 transition-colors hover:text-primary"
           >
             {item.title}
           </MenuLink>
           {item.items.length > 0 && (
-            <ul className="flex flex-col gap-2 pl-3">
+            <ul className="grid gap-1 pl-3">
               {item.items.map((leaf) => (
                 <li key={leaf.id}>
                   <MenuLink
                     url={leaf.url}
                     onClick={onLinkClick}
-                    className="block text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    className="flex min-h-9 items-center text-sm text-muted-foreground transition-colors hover:text-primary"
                   >
                     {leaf.title}
                   </MenuLink>

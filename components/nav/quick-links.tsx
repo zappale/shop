@@ -1,6 +1,7 @@
 import { cn } from "cn";
-import { ChevronDown } from "lucide-react";
+import { ArrowRightIcon, ChevronDown } from "lucide-react";
 
+import { Container } from "@/components/ui/container";
 import type { MenuItem } from "@/lib/menu/types";
 
 import { MenuLink } from "./menu-link";
@@ -9,7 +10,7 @@ const MAX_COLUMNS = 5;
 
 export function QuickLinks({ items }: { items: MenuItem[] }) {
   return (
-    <ul className="hidden md:flex items-center gap-5">
+    <ul className="hidden md:flex items-center gap-6">
       {items.map((item) => (
         <NavItem key={item.id} item={item} />
       ))}
@@ -17,12 +18,13 @@ export function QuickLinks({ items }: { items: MenuItem[] }) {
   );
 }
 
-const TRIGGER_CLASS = "flex items-center gap-1 text-sm hover:opacity-70 transition-opacity";
+const TRIGGER_CLASS =
+  "relative flex items-center gap-1 text-sm font-medium text-foreground/85 transition-colors hover:text-primary after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100";
 
 function NavItem({ item }: { item: MenuItem }) {
   if (item.items.length === 0) {
     return (
-      <li className="flex items-center h-16">
+      <li className="flex h-16 items-center">
         <MenuLink url={item.url} className={TRIGGER_CLASS}>
           {item.title}
         </MenuLink>
@@ -31,12 +33,16 @@ function NavItem({ item }: { item: MenuItem }) {
   }
 
   const columns = item.items.slice(0, MAX_COLUMNS);
+  const hasGrandchildren = item.items.some((child) => child.items.length > 0);
 
   return (
-    <li className="group flex items-center h-16">
+    <li className="group flex h-16 items-center">
       <MenuLink url={item.url} className={TRIGGER_CLASS}>
         {item.title}
-        <ChevronDown className="size-3" aria-hidden="true" />
+        <ChevronDown
+          className="size-3.5 transition-transform duration-200 group-hover:rotate-180"
+          aria-hidden="true"
+        />
       </MenuLink>
       <div
         className={cn(
@@ -45,42 +51,68 @@ function NavItem({ item }: { item: MenuItem }) {
           "group-hover:visible group-hover:opacity-100",
           // :focus-visible (not :focus-within) so post-click mouse focus doesn't pin the menu open.
           "group-has-[:focus-visible]:visible group-has-[:focus-visible]:opacity-100",
-          "transition-opacity duration-150",
-          "bg-background border-b shadow-md",
+          "transition-all duration-150",
+          "border-b border-border/80 bg-popover/98 shadow-lg backdrop-blur-md",
         )}
       >
-        <div className="px-5 lg:px-10 pb-5">
-          <div className="grid grid-cols-5 gap-5">
-            {columns.map((column) => (
-              <div key={column.id}>
-                {column.url ? (
-                  <MenuLink
-                    url={column.url}
-                    className="block text-sm font-semibold mb-3 hover:opacity-70 transition-opacity"
-                  >
-                    {column.title}
-                  </MenuLink>
-                ) : (
-                  <h3 className="text-sm font-semibold mb-3">{column.title}</h3>
-                )}
-                {column.items.length > 0 && (
-                  <ul className="space-y-2">
-                    {column.items.map((leaf) => (
-                      <li key={leaf.id}>
-                        <MenuLink
-                          url={leaf.url}
-                          className="block text-sm text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          {leaf.title}
-                        </MenuLink>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+        <Container>
+          {hasGrandchildren ? (
+            <div className="grid grid-cols-5 gap-6 py-6">
+              {columns.map((column) => (
+                <div key={column.id}>
+                  {column.url ? (
+                    <MenuLink
+                      url={column.url}
+                      className="mb-3 block text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                    >
+                      {column.title}
+                    </MenuLink>
+                  ) : (
+                    <h3 className="mb-3 text-sm font-semibold text-foreground">{column.title}</h3>
+                  )}
+                  {column.items.length > 0 && (
+                    <ul className="grid gap-2">
+                      {column.items.map((leaf) => (
+                        <li key={leaf.id}>
+                          <MenuLink
+                            url={leaf.url}
+                            className="block text-sm text-muted-foreground transition-colors hover:text-primary"
+                          >
+                            {leaf.title}
+                          </MenuLink>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-4 py-5">
+              <ul className="flex flex-wrap items-center gap-x-8 gap-y-2">
+                {item.items.map((child) => (
+                  <li key={child.id}>
+                    <MenuLink
+                      url={child.url}
+                      className="font-serif text-lg text-foreground transition-colors hover:text-primary"
+                    >
+                      {child.title}
+                    </MenuLink>
+                  </li>
+                ))}
+              </ul>
+              {item.url ? (
+                <MenuLink
+                  url={item.url}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.08em] uppercase text-primary transition-opacity hover:opacity-75"
+                >
+                  <span>View all collections</span>
+                  <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+                </MenuLink>
+              ) : null}
+            </div>
+          )}
+        </Container>
       </div>
     </li>
   );

@@ -6,19 +6,21 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-shop: #5A31F4;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-shop: #5a31f4;
+  --color-brand-champagne: var(--brand-champagne);
+  --color-brand-gold: var(--brand-gold);
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: var(--font-cormorant), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --text-xxs: 0.625rem;
-  /* Headings track tighter as they grow (Geist behavior); attaches to every text-* utility. */
   --text-lg--letter-spacing: -0.01em;
   --text-xl--letter-spacing: -0.015em;
   --text-2xl--letter-spacing: -0.02em;
-  --text-3xl--letter-spacing: -0.025em;
-  --text-4xl--letter-spacing: -0.03em;
-  --text-5xl--letter-spacing: -0.035em;
-  --text-6xl--letter-spacing: -0.04em;
-  --text-7xl--letter-spacing: -0.045em;
+  --text-3xl--letter-spacing: -0.02em;
+  --text-4xl--letter-spacing: -0.025em;
+  --text-5xl--letter-spacing: -0.025em;
+  --text-6xl--letter-spacing: -0.03em;
+  --text-7xl--letter-spacing: -0.035em;
 
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -47,33 +49,37 @@
 
 :root {
   --radius: 0.625rem;
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf7f2;
+  --foreground: #1e1518;
   --card: #ffffff;
-  --card-foreground: #171717;
-  --popover: #ffffff;
-  --popover-foreground: #171717;
-  --primary: #000000;
-  --primary-foreground: #ffffff;
-  --secondary: #e9e9e9;
-  --secondary-foreground: #171717;
-  --muted: #e9e9e9;
-  --muted-foreground: #666666;
-  --accent: #efefef;
-  --accent-foreground: #171717;
-  --destructive: #cc0001;
-  --destructive-foreground: #f4f4f4;
-  --positive: #00ba5a;
+  --card-foreground: #1e1518;
+  --popover: #fffdf9;
+  --popover-foreground: #1e1518;
+  --primary: #350015;
+  --primary-foreground: #fdf7ef;
+  --brand-champagne: #ffe1ad;
+  --brand-gold: #b58d4e;
+  --secondary: #f2ebe1;
+  --secondary-foreground: #2a1d21;
+  --muted: #efe8dd;
+  --muted-foreground: #66585d;
+  --accent: #f3ebe0;
+  --accent-foreground: #350015;
+  --destructive: #a61b2b;
+  --destructive-foreground: #fff9f9;
+  --positive: #2d6a4f;
   --positive-foreground: #ffffff;
-  --border: #c8c8c8;
-  --input: #ececec;
-  --ring: #5a5a5a;
+  --border: #e4d9ca;
+  --input: #f1e9de;
+  --ring: #6d2e46;
 }
 
 @layer components {
   .prose :where(h1, h2, h3, h4):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-    letter-spacing: -0.025em; /* tracking-tight */
-    font-weight: 400;
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+    font-weight: 500;
+    color: var(--foreground);
   }
 }
 
@@ -82,7 +88,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground selection:bg-primary/15 selection:text-primary;
   }
   button,
   [role="button"] {

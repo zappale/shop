@@ -85,11 +85,13 @@ function Carousel({
   mediaItems,
   title,
   hasColorSlot,
+  interactive = true,
   children,
 }: {
   mediaItems: MediaItem[];
   title: string;
   hasColorSlot: boolean;
+  interactive?: boolean;
   children?: ReactNode;
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -133,11 +135,12 @@ function Carousel({
       mutationObserver.disconnect();
     };
   }, [container]);
-  return (
-    <div className="grid gap-5">
+
+  const content = (
+    <div className="grid gap-3">
       <div
         ref={setContainer}
-        className="relative overflow-x-auto flex snap-x snap-mandatory overscroll-x-contain scrollbar-hide -mx-5 w-[calc(100%+2.5rem)]"
+        className="relative -mx-5 flex w-[calc(100%+2.5rem)] snap-x snap-mandatory overflow-x-auto overscroll-x-contain border-b border-border/60 bg-card scrollbar-hide"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {children}
@@ -146,14 +149,16 @@ function Carousel({
           return (
             <div
               key={mediaKey(item)}
-              className="relative shrink-0 w-full snap-start snap-always overflow-hidden aspect-square"
+              className="relative aspect-square w-full shrink-0 snap-start snap-always overflow-hidden bg-card"
             >
               {item.type === "video" ? (
                 <MediaVideo item={item} priority={priority} />
               ) : item.type === "placeholder" ? (
                 <ImagePlaceholder className="size-full" />
               ) : (
-                <MediaImage item={item} title={title} idx={idx} priority={priority} />
+                <LightboxTrigger image={item.image}>
+                  <MediaImage item={item} title={title} idx={idx} priority={priority} />
+                </LightboxTrigger>
               )}
             </div>
           );
@@ -162,26 +167,47 @@ function Carousel({
 
       {itemCount > 1 && (
         <div
-          className="flex items-center justify-center gap-3"
+          className="flex items-center justify-between gap-3"
           role="group"
           aria-label="Product media"
         >
           <button
             aria-label="Previous media"
             type="button"
-            className="flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
             disabled={selectedIndex === 0}
             onClick={() => scrollToImage(selectedIndex - 1)}
           >
             <ChevronLeft className="size-5" />
           </button>
-          <span className="text-sm tabular-nums" aria-live="polite">
-            {selectedIndex + 1} / {itemCount}
-          </span>
+          <div className="flex items-center gap-2">
+            {itemCount <= 8 ? (
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                {Array.from({ length: itemCount }, (_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => scrollToImage(index)}
+                    className={cn(
+                      "h-1.5 rounded-full transition-all",
+                      index === selectedIndex ? "w-5 bg-primary" : "w-1.5 bg-border",
+                    )}
+                  />
+                ))}
+              </div>
+            ) : null}
+            <span
+              className="text-xs font-medium text-muted-foreground tabular-nums"
+              aria-live="polite"
+            >
+              {selectedIndex + 1} / {itemCount}
+            </span>
+          </div>
           <button
             aria-label="Next media"
             type="button"
-            className="flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
             disabled={selectedIndex === itemCount - 1}
             onClick={() => scrollToImage(selectedIndex + 1)}
           >
@@ -191,6 +217,8 @@ function Carousel({
       )}
     </div>
   );
+
+  return interactive ? <Lightbox label={title}>{content}</Lightbox> : content;
 }
 
 function GridItem({
@@ -205,7 +233,7 @@ function GridItem({
   priority: boolean;
 }) {
   return (
-    <div className="relative w-full overflow-hidden aspect-square">
+    <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border/60 bg-card">
       {item.type === "video" ? (
         <MediaVideo item={item} priority={priority} />
       ) : item.type === "placeholder" ? (
@@ -232,8 +260,18 @@ function Grid({
   interactive?: boolean;
   children?: ReactNode;
 }) {
+  const totalCount = mediaItems.length + Number(hasColorSlot);
+  const isSingle = totalCount === 1;
+  const isOddMulti = totalCount >= 3 && totalCount % 2 === 1;
+
   const grid = (
-    <div className="grid grid-cols-2 gap-2.5">
+    <div
+      className={cn(
+        "grid gap-3.5",
+        isSingle ? "grid-cols-1" : "grid-cols-2",
+        isOddMulti && "[&>*:first-child]:col-span-2",
+      )}
+    >
       {children}
       {mediaItems.map((item, idx) => (
         <GridItem
@@ -266,18 +304,20 @@ export function ColorImageCarouselItems({ images, title }: { images: ImageType[]
   return images.map((image, idx) => (
     <div
       key={image.url}
-      className="relative shrink-0 w-full snap-start snap-always overflow-hidden aspect-square"
+      className="relative aspect-square w-full shrink-0 snap-start snap-always overflow-hidden bg-card"
     >
-      <Image
-        src={image.url}
-        alt={image.altText || `${title} image ${idx + 1}`}
-        height={image.height}
-        width={image.width}
-        className="absolute inset-0 size-full object-cover"
-        sizes="100vw"
-        {...(idx === 0 ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
-        draggable={false}
-      />
+      <LightboxTrigger image={image}>
+        <Image
+          src={image.url}
+          alt={image.altText || `${title} image ${idx + 1}`}
+          height={image.height}
+          width={image.width}
+          className="absolute inset-0 size-full object-cover"
+          sizes="100vw"
+          {...(idx === 0 ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
+          draggable={false}
+        />
+      </LightboxTrigger>
     </div>
   ));
 }
@@ -314,6 +354,7 @@ export function ProductMedia({
           mediaItems={mediaItems}
           title={title}
           hasColorSlot={hasColorSlot}
+          interactive={!isEmpty}
         >
           {mobileSlot}
         </Carousel>

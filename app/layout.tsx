@@ -1,6 +1,6 @@
 import { BotIdClient } from "botid/client";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Cormorant_Garamond, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
 import { Suspense } from "react";
@@ -22,17 +22,29 @@ import { shopConfig } from "@/lib/config";
 export const ensureStatic = "prefetch";
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#faf7f2",
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const cormorant = Cormorant_Garamond({
+  display: "swap",
+  fallback: ["Iowan Old Style", "Palatino Linotype", "Georgia", "serif"],
+  style: ["normal", "italic"],
   subsets: ["latin"],
+  variable: "--font-cormorant",
+  weight: ["400", "500", "600"],
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  display: "swap",
+  fallback: ["-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+  subsets: ["latin"],
+  variable: "--font-jakarta",
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+  display: "swap",
   subsets: ["latin"],
+  variable: "--font-geist-mono",
 });
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -46,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CartStandardActionsScript />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} flex min-h-dvh flex-col font-sans antialiased`}
+        className={`${jakarta.variable} ${cormorant.variable} ${geistMono.variable} flex min-h-dvh flex-col font-sans antialiased`}
       >
         <a
           href="#main-content"
@@ -77,7 +89,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 export const generateMetadata = async (): Promise<Metadata> => {
   return {
-    description: `Shop premium products, curated collections, and latest offers from ${shopConfig.site.name}.`,
+    description: `Discover everyday demi-fine necklaces, bracelets, rings, earrings, and anklets at ${shopConfig.site.name}.`,
     generator: shopConfig.site.name,
     metadataBase: new URL(shopConfig.site.url),
     openGraph: {

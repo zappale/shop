@@ -77,13 +77,13 @@ export function InfiniteProductGrid({
       className="transition-opacity duration-200 data-[pending=true]:pointer-events-none data-[pending=true]:opacity-50"
       data-pending={isPending}
     >
-      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
         {children}
         {additionalProducts.map((product) => (
           <ProductCard
             key={product.id}
             product={product}
-            outOfStockText="Out of Stock"
+            outOfStockText="Sold Out"
             quickShopText="Choose options"
           />
         ))}

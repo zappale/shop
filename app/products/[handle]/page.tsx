@@ -77,9 +77,9 @@ export async function generateMetadata({
 
 export default function ProductPage({ params, searchParams }: PageProps<"/products/[handle]">) {
   return (
-    <Page className="pt-0">
-      <Container className="bg-background">
-        <Sections>
+    <Page className="pt-0 lg:pt-6">
+      <Container>
+        <Sections className="gap-12 sm:gap-16">
           <Suspense fallback={<ProductDetailSkeleton />}>
             <ProductPageContent params={params} searchParams={searchParams} />
           </Suspense>

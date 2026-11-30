@@ -6,7 +6,7 @@ import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { SortValue } from "@/lib/collections/types";
 
 import { CollectionActiveFilterCountBadge } from "./collection-browse-provider";
-import { FilterSheet } from "./filters-client";
+import { ActiveFilterBar, FilterSheet } from "./filters-client";
 import { CollectionsSortSelect } from "./sort-select";
 
 interface BrowseToolbarProps {
@@ -17,27 +17,30 @@ interface BrowseToolbarProps {
 
 export function BrowseToolbar({ filters, resultCount, sortExclude }: BrowseToolbarProps) {
   return (
-    <ToolbarLayout
-      filterSheet={
-        <FilterSheet
-          label="Filters"
-          trigger={
-            <button
-              type="button"
-              className="flex cursor-pointer items-center gap-2 text-sm font-medium"
-            >
-              <SlidersHorizontalIcon className="size-4" />
-              <span>Filters</span>
-              <CollectionActiveFilterCountBadge />
-            </button>
-          }
-        >
-          {filters}
-        </FilterSheet>
-      }
-      resultCount={resultCount}
-      sortSelect={<CollectionsSortSelect exclude={sortExclude} />}
-    />
+    <div className="grid gap-3">
+      <ToolbarLayout
+        filterSheet={
+          <FilterSheet
+            label="Filters"
+            trigger={
+              <button
+                type="button"
+                className="inline-flex h-10 max-md:min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+              >
+                <SlidersHorizontalIcon className="size-4 text-primary" />
+                <span>Filters</span>
+                <CollectionActiveFilterCountBadge />
+              </button>
+            }
+          >
+            {filters}
+          </FilterSheet>
+        }
+        resultCount={resultCount}
+        sortSelect={<CollectionsSortSelect exclude={sortExclude} />}
+      />
+      <ActiveFilterBar />
+    </div>
   );
 }
 
@@ -52,17 +55,17 @@ export function BrowseFallback({ resultCount }: BrowseFallbackProps) {
         filterSheet={
           <button
             type="button"
-            className="flex cursor-pointer items-center gap-2 text-sm font-medium"
+            className="inline-flex h-10 max-md:min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground"
           >
-            <SlidersHorizontalIcon className="size-4" />
+            <SlidersHorizontalIcon className="size-4 text-primary" />
             <span>Filters</span>
           </button>
         }
         resultCount={resultCount}
         sortSelect={
-          <div className="flex h-9 w-fit items-center justify-between gap-2 rounded-md bg-transparent px-0 py-2 text-sm whitespace-nowrap">
+          <div className="flex h-10 max-md:min-h-11 w-fit items-center justify-between gap-2 rounded-full border border-border bg-card px-4 text-sm whitespace-nowrap">
             <span>Sort</span>
-            <ChevronDownIcon className="size-4 text-muted-foreground opacity-50" />
+            <ChevronDownIcon className="size-4 text-muted-foreground opacity-60" />
           </div>
         }
       />
@@ -82,9 +85,9 @@ interface ToolbarLayoutProps {
 
 function ToolbarLayout({ filterSheet, resultCount, sortSelect }: ToolbarLayoutProps) {
   return (
-    <div className="flex items-center gap-5">
+    <div className="flex flex-wrap items-center gap-3 border-y border-border/70 py-3">
       {filterSheet}
-      <div className="ml-auto flex items-center gap-5">
+      <div className="ml-auto flex items-center gap-4">
         {resultCount !== undefined && (
           <div className="hidden items-center text-sm text-muted-foreground sm:flex">
             {resultCount}

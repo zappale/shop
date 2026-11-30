@@ -6,11 +6,29 @@ import {
   serializeCollectionParams,
 } from "@shopify/hydrogen";
 
-import type { BrowseState, Collection, SortValue } from "@/lib/collections/types";
+import type {
+  BrowseState,
+  Collection,
+  CollectionWithThumbnail,
+  SortValue,
+} from "@/lib/collections/types";
 import { shopConfig } from "@/lib/config";
 import { summarizeText } from "@/lib/content";
 
 export const PRODUCTS_PER_PAGE = 40;
+
+const HIDDEN_FEATURED_HANDLES = new Set(["frontpage"]);
+
+export function getFeaturedCollections(
+  collections: CollectionWithThumbnail[],
+): CollectionWithThumbnail[] {
+  return collections.filter(
+    (collection) =>
+      collection.thumbnail !== null &&
+      !HIDDEN_FEATURED_HANDLES.has(collection.handle) &&
+      !collection.handle.startsWith("test"),
+  );
+}
 
 export function describeCollection(collection: Collection): string {
   return (

@@ -98,27 +98,33 @@ function CartLineItem({ item }: CartLineItemProps) {
   const price = (amount: number) => formatPrice({ amount: String(amount), currencyCode });
 
   return (
-    <li className="flex gap-2.5" aria-busy={isPending || undefined} aria-label={title}>
+    <li className="flex gap-3.5" aria-busy={isPending || undefined} aria-label={title}>
       {href ? (
         <Link
           href={href}
-          className="relative size-18 shrink-0 cursor-pointer self-start overflow-hidden transition-opacity hover:opacity-80"
+          className="relative size-20 shrink-0 cursor-pointer self-start overflow-hidden rounded-xl border border-border/60 bg-card transition-opacity hover:opacity-85"
         >
           {imageContent}
         </Link>
       ) : (
-        <div className="relative size-18 shrink-0 self-start overflow-hidden">{imageContent}</div>
+        <div className="relative size-20 shrink-0 self-start overflow-hidden rounded-xl border border-border/60 bg-card">
+          {imageContent}
+        </div>
       )}
-      <div className="grid min-h-18 min-w-0 flex-1 gap-2.5 pt-0.5">
+      <div className="grid min-h-20 min-w-0 flex-1 gap-2.5 pt-0.5">
         <div className="flex justify-between gap-2.5">
-          <div className="grid min-w-0 gap-2.5">
+          <div className="grid min-w-0 gap-2">
             <div className="grid gap-1">
               {href ? (
-                <Link href={href} className="cursor-pointer transition-opacity hover:opacity-70">
-                  <h3 className="line-clamp-2 text-sm font-medium text-foreground">{title}</h3>
+                <Link href={href} className="cursor-pointer transition-colors hover:text-primary">
+                  <h3 className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
+                    {title}
+                  </h3>
                 </Link>
               ) : (
-                <h3 className="line-clamp-2 text-sm font-medium text-foreground">{title}</h3>
+                <h3 className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
+                  {title}
+                </h3>
               )}
               {variantLabel ? (
                 <p className="text-xs text-muted-foreground">{variantLabel}</p>
@@ -148,9 +154,9 @@ function CartLineItem({ item }: CartLineItemProps) {
               </div>
             ) : null}
           </div>
-          <div className="grid shrink-0 gap-0.5 self-start text-right font-mono text-sm tabular-nums tracking-tight">
+          <div className="grid shrink-0 gap-0.5 self-start text-right font-sans text-sm tabular-nums tracking-tight">
             <span
-              className="font-medium text-foreground data-[pending=true]:text-muted-foreground"
+              className="font-semibold text-foreground data-[pending=true]:text-muted-foreground"
               data-pending={isCostPending || !currencyCode}
             >
               {isCostPending || !currencyCode ? "Updating…" : price(finalUnitPrice)}
@@ -163,7 +169,7 @@ function CartLineItem({ item }: CartLineItemProps) {
           </div>
         </div>
         <CartLineForm
-          className="flex flex-wrap items-center gap-x-5 gap-y-2 self-end lg:gap-1.5"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 self-end lg:gap-2"
           lineId={item.id}
           minQuantity={canRemove ? 0 : 1}
         >
@@ -171,7 +177,7 @@ function CartLineItem({ item }: CartLineItemProps) {
             <>
               <div
                 aria-label="Item quantity"
-                className="grid h-11 grid-cols-[2.75rem_2rem_2.75rem] rounded-full ring-1 ring-border ring-inset lg:h-8 lg:grid-cols-[2rem_1.5rem_2rem]"
+                className="grid h-11 grid-cols-[2.75rem_2rem_2.75rem] rounded-full bg-card ring-1 ring-border ring-inset lg:h-8 lg:grid-cols-[2rem_1.5rem_2rem]"
                 role="group"
               >
                 <button

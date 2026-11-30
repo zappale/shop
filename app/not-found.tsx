@@ -19,16 +19,19 @@ export default function NotFoundError() {
         </Suspense>
       ) : null}
       <Container className="flex flex-1 flex-col items-center justify-center text-center">
-        <div className="flex flex-col items-center text-center gap-2.5">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl">Page Not Found</h1>
-          <p className="text-sm md:text-base text-muted-foreground max-w-xl">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p className="text-xs font-medium tracking-[0.16em] uppercase text-brand-gold">404</p>
+          <h1 className="font-serif text-3xl font-normal sm:text-4xl md:text-5xl">
+            Page Not Found
+          </h1>
+          <p className="max-w-xl text-sm text-muted-foreground md:text-base">
             The link may be incorrect, or the page has been removed.
           </p>
           <Link
-            href="/search"
-            className="inline-flex items-center justify-center h-12 px-8 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+            href="/collections/all"
+            className="mt-2 inline-flex h-12 items-center justify-center rounded-full bg-primary px-8 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Continue Shopping
+            Shop All Jewelry
           </Link>
         </div>
       </Container>

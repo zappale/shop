@@ -1,8 +1,11 @@
 import { PredictiveSearchProvider } from "@shopify/hydrogen/react";
 import { Suspense } from "react";
 
+import { BrandMark } from "@/components/ui/brand-mark";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
+import { getFeaturedCollections } from "@/lib/collections";
+import { getCollectionsListing } from "@/lib/collections/server";
 import { shopConfig } from "@/lib/config";
 import type { MenuItem } from "@/lib/menu/types";
 
@@ -12,46 +15,84 @@ import { MobileMenu } from "./mobile-menu";
 import { QuickLinks } from "./quick-links";
 import { SearchModal } from "./search-modal";
 
-export function Nav() {
+export async function Nav() {
+  const collections = await getCollectionsListing({ limit: 20 }).catch(() => []);
+  const categoryItems: MenuItem[] = getFeaturedCollections(collections)
+    .slice(0, 6)
+    .map((collection) => ({
+      id: `nav-collection-${collection.handle}`,
+      items: [],
+      title: collection.title,
+      url: `/collections/${collection.handle}`,
+    }));
+
   const items: MenuItem[] = [
-    { id: "default-nav-shop", items: [], title: "Shop", url: "/collections/all" },
-    { id: "nav-support", items: [], title: "Order help", url: "/support" },
-    { id: "nav-orders", items: [], title: "My orders", url: shopConfig.support.customerAccountUrl },
+    { id: "default-nav-shop", items: [], title: "Shop All", url: "/collections/all" },
+    {
+      id: "nav-collections",
+      items: categoryItems,
+      title: "Collections",
+      url: "/collections",
+    },
+    { id: "nav-support", items: [], title: "Order Help", url: "/support" },
+    { id: "nav-orders", items: [], title: "My Orders", url: shopConfig.support.customerAccountUrl },
   ];
+
   return (
-    <nav
-      className="sticky top-0 z-30 w-full bg-background pt-[env(safe-area-inset-top,0px)] transition-shadow duration-250"
-      id="nav-outer"
-    >
-      <Container className="flex h-16 items-center gap-2.5 md:gap-5">
-        <MobileMenu items={items} />
+    <>
+      <div className="bg-primary text-brand-champagne">
+        <Container>
+          <div className="flex min-h-8 items-center justify-center gap-2 py-1.5 text-center text-xs tracking-[0.04em]">
+            <span>Complimentary US standard shipping on orders $50+</span>
+            <span aria-hidden="true" className="hidden opacity-45 sm:inline">
+              ·
+            </span>
+            <span className="hidden opacity-90 sm:inline">Secure Shopify Checkout</span>
+          </div>
+        </Container>
+      </div>
+      <nav
+        className="sticky top-0 z-30 w-full border-b border-border/70 bg-background/92 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md transition-shadow duration-250"
+        id="nav-outer"
+      >
+        <Container className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 md:flex md:gap-7">
+          <div className="flex items-center md:hidden">
+            <MobileMenu items={items} />
+          </div>
 
-        <Link className="flex items-center shrink-0" href="/">
-          <span className="text-xl leading-4">{shopConfig.site.name}</span>
-        </Link>
+          <Link
+            className="flex shrink-0 items-center justify-center gap-2.5 md:justify-start"
+            href="/"
+          >
+            <BrandMark className="size-7" />
+            <span className="font-serif text-xl font-medium tracking-[0.14em] uppercase text-foreground">
+              {shopConfig.site.name}
+            </span>
+          </Link>
 
-        <QuickLinks items={items} />
+          <QuickLinks items={items} />
 
-        <div className="flex items-center gap-2 ml-auto md:gap-5">
-          {shopConfig.search.isEnabled && (
-            <PredictiveSearchProvider
-              debounceInMs={300}
-              limit={3}
-              types={["PRODUCT", "COLLECTION", "QUERY"]}
-            >
-              <SearchModal />
-            </PredictiveSearchProvider>
-          )}
-          {shopConfig.auth.isEnabled && (
-            <Suspense fallback={<NavAccountFallback />}>
-              <NavAccount />
+          <div className="flex items-center justify-end gap-1 md:ml-auto md:gap-4">
+            {shopConfig.search.isEnabled && (
+              <PredictiveSearchProvider
+                debounceInMs={300}
+                limit={4}
+                types={["PRODUCT", "COLLECTION", "QUERY"]}
+              >
+                <SearchModal />
+              </PredictiveSearchProvider>
+            )}
+            {shopConfig.auth.isEnabled && (
+              <Suspense fallback={<NavAccountFallback />}>
+                <NavAccount />
+              </Suspense>
+            )}
+            <Suspense fallback={<CartIconFallback />}>
+              <CartIcon />
             </Suspense>
-          )}
-          <Suspense fallback={<CartIconFallback />}>
-            <CartIcon />
-          </Suspense>
-        </div>
-      </Container>
-    </nav>
+          </div>
+        </Container>
+      </nav>
+    </>
   );
 }

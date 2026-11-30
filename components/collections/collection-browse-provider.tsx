@@ -86,7 +86,7 @@ export function CollectionActiveFilterCountBadge() {
   const activeCount = useCollection((state) => state.filters.length);
   if (activeCount === 0) return null;
   return (
-    <span className="flex size-5 items-center justify-center rounded-full bg-foreground text-xs text-background">
+    <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-medium text-primary-foreground">
       {activeCount}
     </span>
   );

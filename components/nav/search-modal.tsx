@@ -22,6 +22,14 @@ import { SEARCH_TERM_MAX_LENGTH } from "@/lib/search";
 import { usePredictiveSearch } from "@/lib/search/client";
 import type { PredictiveSearchProduct, SearchSuggestion } from "@/lib/search/types";
 
+const POPULAR_SEARCHES: SearchSuggestion[] = [
+  { styledText: "Gold Necklace", text: "Gold Necklace" },
+  { styledText: "Ring", text: "Ring" },
+  { styledText: "Bracelet", text: "Bracelet" },
+  { styledText: "Earrings", text: "Earrings" },
+  { styledText: "Anklet", text: "Anklet" },
+];
+
 export function SearchModal() {
   const [open, setOpen] = useState(false);
 
@@ -50,9 +58,9 @@ function SearchTrigger() {
       render={
         <button
           type="button"
-          className="flex cursor-pointer items-center justify-center max-md:size-11 text-foreground hover:text-foreground/80 transition-colors"
+          className="flex cursor-pointer items-center justify-center rounded-full max-md:size-11 md:size-9 text-foreground transition-colors hover:bg-accent hover:text-primary"
         >
-          <Search className="size-5" />
+          <Search className="size-5" strokeWidth={1.75} />
           <span className="sr-only">Search</span>
         </button>
       }
@@ -67,8 +75,8 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
     usePredictiveSearch();
   const recentlyViewed = useRecentlyViewedProducts(open);
   const hasQuery = query.trim().length > 0;
-  // An empty query falls back to recently viewed, so both states drive one keyboard list.
-  const suggestions = hasQuery ? (results?.queries ?? []) : [];
+  // An empty query surfaces quick jewelry suggestions and recently viewed items in one keyboard list.
+  const suggestions = hasQuery ? (results?.queries ?? []) : POPULAR_SEARCHES;
   const products = hasQuery ? (results?.products ?? []) : recentlyViewed;
   useEffect(() => {
     requestAnimationFrame(() => inputRef.current?.focus());
@@ -119,39 +127,39 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
       navigateToActiveItem();
     }
   }
-  const show = hasQuery ? results !== null || isLoading : products.length > 0;
+  const show = hasQuery ? results !== null || isLoading : visibleItems > 0;
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Backdrop className="data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 fixed inset-0 z-60 bg-black/30 backdrop-blur-sm" />
+      <DialogPrimitive.Backdrop className="data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 fixed inset-0 z-60 bg-foreground/30 backdrop-blur-sm" />
       <DialogPrimitive.Popup
         aria-describedby={undefined}
-        className="fixed inset-0 z-60 flex justify-center pt-[15vh] px-4 outline-none"
+        className="fixed inset-0 z-60 flex justify-center px-4 pt-4 outline-none sm:pt-[12vh]"
         initialFocus={inputRef}
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
       >
-        <div className="w-full max-w-xl h-fit">
+        <div className="h-fit w-full max-w-xl">
           <DialogTitle className="sr-only">Search</DialogTitle>
-          <div className="bg-background rounded-xl shadow-lg overflow-hidden duration-200">
-            <form onSubmit={handleSubmit} className="flex items-center gap-3 px-4 py-3">
-              <Search className="size-4 shrink-0 text-foreground/40" />
+          <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xl duration-200">
+            <form onSubmit={handleSubmit} className="flex items-center gap-3 px-4 py-3.5">
+              <Search className="size-4 shrink-0 text-muted-foreground" />
               <input
                 ref={inputRef}
                 type="text"
                 name="q"
                 role="combobox"
-                placeholder="Search products"
+                placeholder="Search necklaces, rings, bracelets..."
                 maxLength={SEARCH_TERM_MAX_LENGTH}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                aria-expanded={!!results}
+                aria-expanded={show}
                 aria-controls="search-modal-results"
                 aria-activedescendant={
                   activeIndex >= 0 ? `search-modal-item-${activeIndex}` : undefined
                 }
                 autoComplete="off"
-                className="flex-1 min-w-0 bg-transparent text-base text-foreground placeholder:text-foreground/40 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
               />
               {query.trim() && (
                 <button
@@ -163,12 +171,12 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                       inputRef.current.focus();
                     }
                   }}
-                  className="shrink-0 cursor-pointer max-md:min-h-11 max-md:min-w-11 text-sm text-foreground/60 hover:text-foreground transition-colors"
+                  className="shrink-0 cursor-pointer max-md:min-h-11 max-md:min-w-11 text-sm text-muted-foreground transition-colors hover:text-foreground"
                 >
                   Clear
                 </button>
               )}
-              <DialogPrimitive.Close className="shrink-0 flex cursor-pointer items-center justify-center rounded-full max-md:size-11 text-foreground/40 hover:text-foreground transition-colors">
+              <DialogPrimitive.Close className="flex shrink-0 cursor-pointer items-center justify-center rounded-full max-md:size-11 md:size-8 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
                 <X className="size-4" />
                 <span className="sr-only">Close</span>
               </DialogPrimitive.Close>
@@ -178,31 +186,36 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
               <div
                 id="search-modal-results"
                 role="listbox"
-                className="border-t border-border/30 max-h-[60vh] overflow-y-auto overscroll-contain"
+                className="max-h-[65dvh] overflow-y-auto overscroll-contain border-t border-border/60"
               >
                 {hasQuery && isLoading && !results && <LoadingSkeleton />}
 
                 {(!hasQuery || results) && (
                   <>
                     {suggestions.length > 0 && (
-                      <div className="px-4 pt-3 pb-2 flex flex-wrap gap-2">
-                        {suggestions.map((suggestion, i) => (
-                          <SuggestionChip
-                            key={suggestion.text}
-                            suggestion={suggestion}
-                            active={activeIndex === i}
-                            onClick={() => {
-                              setQuery(suggestion.text);
-                              if (inputRef.current) inputRef.current.value = suggestion.text;
-                            }}
-                          />
-                        ))}
+                      <div className="px-4 pt-3.5 pb-3">
+                        <div className="pb-2 text-xs font-medium tracking-[0.08em] uppercase text-muted-foreground">
+                          {hasQuery ? "Suggestions" : "Popular searches"}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {suggestions.map((suggestion, i) => (
+                            <SuggestionChip
+                              key={suggestion.text}
+                              suggestion={suggestion}
+                              active={activeIndex === i}
+                              onClick={() => {
+                                setQuery(suggestion.text);
+                                if (inputRef.current) inputRef.current.value = suggestion.text;
+                              }}
+                            />
+                          ))}
+                        </div>
                       </div>
                     )}
 
                     {products.length > 0 && (
-                      <div>
-                        <div className="px-4 pt-3 pb-1.5 text-xs font-medium text-foreground/50 uppercase tracking-wider">
+                      <div className="border-t border-border/40 pb-1">
+                        <div className="px-4 pt-3 pb-1.5 text-xs font-medium tracking-[0.08em] uppercase text-muted-foreground">
                           {hasQuery ? "Products" : "Recently viewed"}
                         </div>
                         {products.map((product, i) => (
@@ -217,21 +230,21 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                     )}
 
                     {hasQuery && visibleItems === 0 && (
-                      <div className="px-4 py-6 text-center text-sm text-foreground/50">
-                        {`No results for "${query}"`}
+                      <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+                        {`No jewelry found for "${query}"`}
                       </div>
                     )}
 
                     {hasQuery && visibleItems > 0 && (
-                      <div className="px-4 py-3 flex justify-center">
+                      <div className="flex justify-center border-t border-border/50 px-4 py-3">
                         <button
                           type="button"
                           onClick={() =>
                             navigate(getSearchResultUrl({ baseUrl: "/search", term: query.trim() }))
                           }
-                          className="inline-flex items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-medium h-9 px-5 hover:bg-primary/90 transition-colors"
+                          className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                         >
-                          View All
+                          View all results
                         </button>
                       </div>
                     )}
@@ -263,10 +276,10 @@ function SuggestionChip({
       data-active={active}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center rounded-full border px-3 py-1 text-sm transition-colors cursor-pointer",
+        "inline-flex min-h-9 cursor-pointer items-center rounded-full border px-3.5 py-1 text-sm transition-colors",
         active
-          ? "bg-foreground text-background border-foreground"
-          : "bg-transparent text-foreground border-border hover:bg-accent",
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-accent",
       )}
     >
       {suggestion.text}
@@ -290,7 +303,7 @@ function ProductResult({
       aria-selected={active}
       data-active={active}
       onClick={() => onNavigate(`/products/${product.handle}`)}
-      className="flex w-full items-center gap-3 px-4 py-2.5 hover:bg-accent/50 data-[active=true]:bg-accent/50 transition-colors text-left cursor-pointer"
+      className="flex w-full cursor-pointer items-center gap-3.5 px-4 py-2.5 text-left transition-colors hover:bg-accent/60 data-[active=true]:bg-accent/60"
     >
       {product.featuredImage ? (
         <Image
@@ -299,17 +312,17 @@ function ProductResult({
           width={56}
           height={56}
           sizes="100vw"
-          className="size-14 object-cover bg-muted shrink-0"
+          className="size-14 shrink-0 rounded-lg border border-border/50 bg-secondary/40 object-cover"
         />
       ) : (
-        <div className="size-14 bg-muted shrink-0" />
+        <div className="size-14 shrink-0 rounded-lg bg-secondary/60" />
       )}
-      <div className="flex-1 min-w-0">
-        <div className="text-sm text-foreground truncate">{product.title}</div>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm font-medium text-foreground">{product.title}</div>
         <Price
           amount={product.price.amount}
           currencyCode={product.price.currencyCode}
-          className="text-sm text-foreground/70"
+          className="text-sm font-normal text-muted-foreground"
         />
       </div>
     </button>
@@ -318,20 +331,20 @@ function ProductResult({
 
 function LoadingSkeleton() {
   return (
-    <div className="px-4 py-3 space-y-3">
-      <div className="pt-1.5 pb-2 h-6 w-40 rounded bg-accent/40 animate-pulse" />
-      <div className="h-3 w-24 rounded bg-accent/40 animate-pulse" />
+    <div className="grid gap-3 px-4 py-3">
+      <div className="h-6 w-40 animate-pulse rounded-full bg-accent" />
+      <div className="h-3 w-24 animate-pulse rounded bg-accent" />
       {["skeleton-1", "skeleton-2", "skeleton-3"].map((key) => (
-        <div key={key} className="flex items-center gap-3 py-2.5">
-          <div className="size-14 bg-accent animate-pulse shrink-0" />
-          <div className="flex-1 space-y-1.5">
-            <div className="h-3.5 w-3/4 rounded bg-accent animate-pulse" />
-            <div className="h-3 w-1/3 rounded bg-accent animate-pulse" />
+        <div key={key} className="flex items-center gap-3.5 py-2">
+          <div className="size-14 shrink-0 animate-pulse rounded-lg bg-accent" />
+          <div className="grid flex-1 gap-1.5">
+            <div className="h-3.5 w-3/4 animate-pulse rounded bg-accent" />
+            <div className="h-3 w-1/3 animate-pulse rounded bg-accent" />
           </div>
         </div>
       ))}
-      <div className="pt-2 pb-1 flex justify-center">
-        <div className="h-9 w-32 rounded-lg bg-accent/40 animate-pulse" />
+      <div className="flex justify-center pt-1 pb-1">
+        <div className="h-10 w-36 animate-pulse rounded-full bg-accent" />
       </div>
     </div>
   );

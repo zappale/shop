@@ -88,15 +88,17 @@ export function ProductCard({
               variantId={product.quickShopVariant.id}
             />
           ) : quickShopLabel ? (
-            <QuickShop
-              key={href}
-              handle={product.handle}
-              href={href}
-              image={product.featuredImage?.url ?? null}
-              initialSelectedOptions={product.defaultVariantSelectedOptions}
-              label={quickShopLabel}
-              title={product.title}
-            />
+            <div className="mt-auto pt-2.5">
+              <QuickShop
+                key={href}
+                handle={product.handle}
+                href={href}
+                image={product.featuredImage?.url ?? null}
+                initialSelectedOptions={product.defaultVariantSelectedOptions}
+                label={quickShopLabel}
+                title={product.title}
+              />
+            </div>
           ) : null}
         </ProductCardContent>
       </ProductCardImageContainer>

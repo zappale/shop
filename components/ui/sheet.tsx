@@ -26,7 +26,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-60 bg-black/30 transition-opacity ease-in-out data-open:duration-500 data-closed:duration-300 data-starting-style:opacity-0 data-ending-style:opacity-0 data-[dim=false]:bg-transparent",
+        "fixed inset-0 z-60 bg-foreground/35 backdrop-blur-[2px] transition-opacity ease-out data-open:duration-250 data-closed:duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 data-[dim=false]:bg-transparent data-[dim=false]:backdrop-blur-none",
         className,
       )}
       {...props}
@@ -56,7 +56,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "bg-card fixed z-60 flex flex-col gap-5 shadow-lg transition ease-in-out data-open:duration-500 data-closed:duration-300",
+          "bg-card fixed z-60 flex flex-col gap-5 shadow-lg transition ease-out data-open:duration-250 data-closed:duration-200",
           side === "right" &&
             "inset-y-0 right-0 h-full w-[calc(100%-2.5rem)] max-w-md border-l data-starting-style:translate-x-full data-ending-style:translate-x-full",
           side === "left" &&
