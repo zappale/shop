@@ -96,5 +96,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
       default: shopConfig.site.name,
       template: `%s | ${shopConfig.site.name}`,
     },
+    verification: {
+      google: "6J6qdNR3abW95KbUqvBAbnZB6ghXKCEGWkSzedkHOlY",
+    },
   };
 };
