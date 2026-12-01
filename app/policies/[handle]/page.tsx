@@ -27,10 +27,15 @@ export async function generateMetadata({
     handle,
   });
   if (!policy) notFound();
+  const description =
+    policy.handle === "privacy-policy"
+      ? "Learn how Zappale collects, uses, and protects your personal information."
+      : `Read the ${policy.title} for Zappale.`;
   const pathname = `/policies/${policy.handle}`;
   return {
     alternates: buildAlternates({ pathname }),
-    openGraph: buildOpenGraph({ title: policy.title, type: "website", url: pathname }),
+    description,
+    openGraph: buildOpenGraph({ description, title: policy.title, type: "website", url: pathname }),
     title: policy.title,
   };
 }
