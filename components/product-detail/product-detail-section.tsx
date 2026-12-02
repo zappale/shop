@@ -64,6 +64,7 @@ export function ProductDetailSection({
           availableForSale: product.availableForSale,
           currencyCode: product.currencyCode,
           description: product.description,
+          descriptionHtml: product.descriptionHtml,
           handle: product.handle,
           images: product.images,
           offerCount: product.variantsCount,
