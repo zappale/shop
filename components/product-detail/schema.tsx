@@ -9,6 +9,7 @@ const USD_AMOUNT = { "@type": "MonetaryAmount", currency: "USD" };
 
 const US_SHIPPING_RATES = {
   hasShippingService: {
+    "@id": `${shopConfig.site.url}/policies/shipping-policy#us-standard`,
     "@type": "ShippingService",
     name: "US standard shipping",
     shippingConditions: [
