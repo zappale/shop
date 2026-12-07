@@ -23,7 +23,7 @@ export async function Footer() {
   const shopCategories = getFeaturedCollections(collections).slice(0, 5);
 
   return (
-    <footer className="mt-20 bg-primary text-primary-foreground">
+    <footer className="mt-20 border-t border-border bg-card text-foreground">
       {/* pb-22 clears the fixed agent ActionBar pill when it renders */}
       <div className={cn("pt-14 pb-10", shopConfig.agent.isEnabled && "pb-22")}>
         <Container>
@@ -31,30 +31,30 @@ export async function Footer() {
             {items.length > 0 && <FooterMenu items={items} />}
 
             <div className="grid gap-10 md:grid-cols-12">
-              <div className="grid content-start gap-4 md:col-span-5">
+              <div className="grid content-start gap-4 md:col-span-4">
                 <Link href="/" className="inline-flex w-fit items-center gap-2.5">
-                  <BrandMark className="size-8 ring-1 ring-brand-champagne/25" />
-                  <span className="font-serif text-2xl font-medium tracking-[0.14em] uppercase text-brand-champagne">
+                  <BrandMark className="size-8 ring-1 ring-border" />
+                  <span className="font-serif text-2xl font-medium tracking-[0.14em] uppercase text-foreground">
                     {shopConfig.site.name}
                   </span>
                 </Link>
-                <p className="max-w-sm text-sm leading-relaxed text-primary-foreground/75">
+                <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
                   Everyday demi-fine jewelry designed for effortless layering and lasting shine.
                   Complimentary US standard shipping on orders $50+.
                 </p>
                 {socialLinks.length > 0 && <SocialLinks links={socialLinks} />}
               </div>
 
-              <div className="grid grid-cols-2 gap-8 md:col-span-7 md:grid-cols-3">
+              <div className="grid grid-cols-2 gap-8 md:col-span-8 md:grid-cols-4">
                 <div className="grid content-start gap-3">
-                  <h2 className="text-xs font-medium tracking-[0.14em] uppercase text-brand-champagne">
+                  <h2 className="text-xs font-medium tracking-[0.14em] uppercase text-foreground">
                     Shop
                   </h2>
                   <ul className="grid gap-2">
                     <li>
                       <Link
                         href="/collections/all"
-                        className="text-sm text-primary-foreground/80 transition-colors hover:text-brand-champagne"
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
                       >
                         All Jewelry
                       </Link>
@@ -62,7 +62,7 @@ export async function Footer() {
                     <li>
                       <Link
                         href="/collections"
-                        className="text-sm text-primary-foreground/80 transition-colors hover:text-brand-champagne"
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
                       >
                         Collections
                       </Link>
@@ -71,7 +71,7 @@ export async function Footer() {
                       <li key={collection.handle}>
                         <Link
                           href={`/collections/${collection.handle}`}
-                          className="text-sm text-primary-foreground/80 transition-colors hover:text-brand-champagne"
+                          className="text-sm text-foreground/80 transition-colors hover:text-foreground"
                         >
                           {collection.title}
                         </Link>
@@ -81,14 +81,24 @@ export async function Footer() {
                 </div>
 
                 <div className="grid content-start gap-3">
-                  <h2 className="text-xs font-medium tracking-[0.14em] uppercase text-brand-champagne">
+                  <h2 className="text-xs font-medium tracking-[0.14em] uppercase">Journal</h2>
+                  <Link href="/blogs/news" className="text-sm text-foreground/80 hover:underline">
+                    Read the journal
+                  </Link>
+                  <Link href="/pages/about" className="text-sm text-foreground/80 hover:underline">
+                    About Zappale
+                  </Link>
+                </div>
+
+                <div className="grid content-start gap-3">
+                  <h2 className="text-xs font-medium tracking-[0.14em] uppercase text-foreground">
                     Customer Care
                   </h2>
                   <ul className="grid gap-2">
                     <li>
                       <Link
                         href="/support"
-                        className="text-sm text-primary-foreground/80 transition-colors hover:text-brand-champagne"
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
                       >
                         Order help &amp; returns
                       </Link>
@@ -96,7 +106,7 @@ export async function Footer() {
                     <li>
                       <a
                         href={shopConfig.support.customerAccountUrl}
-                        className="cursor-pointer text-sm text-primary-foreground/80 transition-colors hover:text-brand-champagne"
+                        className="cursor-pointer text-sm text-foreground/80 transition-colors hover:text-foreground"
                       >
                         My orders
                       </a>
@@ -104,7 +114,7 @@ export async function Footer() {
                     <li>
                       <Link
                         href="/search"
-                        className="text-sm text-primary-foreground/80 transition-colors hover:text-brand-champagne"
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
                       >
                         Search catalog
                       </Link>
@@ -113,8 +123,8 @@ export async function Footer() {
                 </div>
 
                 {policies.length > 0 ? (
-                  <div className="col-span-2 grid content-start gap-3 md:col-span-1">
-                    <h2 className="text-xs font-medium tracking-[0.14em] uppercase text-brand-champagne">
+                  <div className="grid content-start gap-3">
+                    <h2 className="text-xs font-medium tracking-[0.14em] uppercase text-foreground">
                       Policies
                     </h2>
                     <ul className="grid gap-2">
@@ -122,7 +132,7 @@ export async function Footer() {
                         <li key={policy.handle}>
                           <Link
                             href={`/policies/${policy.handle}`}
-                            className="text-sm text-primary-foreground/80 transition-colors hover:text-brand-champagne"
+                            className="text-sm text-foreground/80 transition-colors hover:text-foreground"
                           >
                             {policy.title}
                           </Link>
@@ -134,7 +144,7 @@ export async function Footer() {
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-between gap-3 border-t border-brand-champagne/15 pt-6 text-xs text-primary-foreground/65 sm:flex-row">
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
               <p>{`© ${shopConfig.site.name}. All rights reserved.`}</p>
               <p>Secure checkout powered by Shopify · US Standard Shipping ($50+ free)</p>
             </div>
@@ -155,12 +165,12 @@ function FooterMenu({ items }: { items: MenuItem[] }) {
           {column.url ? (
             <MenuLink
               url={column.url}
-              className="block text-sm font-semibold text-brand-champagne transition-opacity hover:opacity-80"
+              className="block text-sm font-semibold text-foreground transition-opacity hover:opacity-80"
             >
               {column.title}
             </MenuLink>
           ) : (
-            <h3 className="text-sm font-semibold text-brand-champagne">{column.title}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{column.title}</h3>
           )}
           {column.items.length > 0 && (
             <ul className="grid gap-2">
@@ -168,7 +178,7 @@ function FooterMenu({ items }: { items: MenuItem[] }) {
                 <li key={leaf.id}>
                   <MenuLink
                     url={leaf.url}
-                    className="block text-sm text-primary-foreground/80 transition-colors hover:text-brand-champagne"
+                    className="block text-sm text-foreground/80 transition-colors hover:text-foreground"
                   >
                     {leaf.title}
                   </MenuLink>

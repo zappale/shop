@@ -17,7 +17,7 @@ export function FeaturedCollections({ limit = 4 }: FeaturedCollectionsProps) {
     <section aria-labelledby="featured-collections-heading" className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
-          <p className="text-xs font-medium tracking-[0.16em] uppercase text-brand-gold">
+          <p className="text-xs font-medium tracking-[0.16em] uppercase text-primary">
             Browse by style
           </p>
           <h2
@@ -29,7 +29,7 @@ export function FeaturedCollections({ limit = 4 }: FeaturedCollectionsProps) {
         </div>
         <Link
           href="/collections"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <span>All Collections</span>
           <ArrowRightIcon className="size-4" aria-hidden="true" />
@@ -47,7 +47,7 @@ export function FeaturedCollectionsSkeleton({ count = 4 }: { count?: number }) {
     <div aria-busy="true" className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="grid gap-3">
-          <ImagePlaceholder className="aspect-square animate-pulse rounded-xl border border-border/50" />
+          <ImagePlaceholder className="aspect-[4/5] animate-pulse rounded-lg border border-border/50" />
           <div className="grid gap-1.5">
             <Skeleton className="h-6 w-2/3" />
             <Skeleton className="h-3.5 w-16" />
@@ -71,12 +71,13 @@ async function FeaturedCollectionsContent({ limit }: { limit: number }) {
           href={`/collections/${collection.handle}`}
           className="group flex flex-col gap-3"
         >
-          <div className="relative aspect-square overflow-hidden rounded-xl border border-border/60 bg-card transition-colors group-hover:border-primary/30">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-lg border border-border/60 bg-card transition-colors group-hover:border-primary/30">
             {collection.thumbnail ? (
               <Image
                 alt={collection.thumbnail.altText || collection.title}
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                 fill
+                sizes="(min-width: 1024px) 25vw, 50vw"
                 loading="lazy"
                 src={collection.thumbnail.url}
               />
@@ -85,10 +86,10 @@ async function FeaturedCollectionsContent({ limit }: { limit: number }) {
             )}
           </div>
           <div className="grid gap-0.5">
-            <h3 className="font-serif text-xl font-medium text-foreground transition-colors group-hover:text-primary sm:text-2xl">
+            <h3 className="font-serif text-xl font-medium text-foreground transition-colors group-hover:text-foreground sm:text-2xl">
               {collection.title}
             </h3>
-            <span className="inline-flex items-center gap-1 text-xs font-medium tracking-[0.06em] uppercase text-muted-foreground transition-colors group-hover:text-primary">
+            <span className="inline-flex items-center gap-1 text-xs font-medium tracking-[0.06em] uppercase text-muted-foreground transition-colors group-hover:text-foreground">
               <span>Explore</span>
               <ArrowRightIcon
                 className="size-3 transition-transform duration-200 group-hover:translate-x-0.5"

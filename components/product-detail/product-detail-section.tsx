@@ -5,6 +5,7 @@ import {
   MinusIcon,
   PlusIcon,
   ShieldCheckIcon,
+  ShoppingCart,
   TruckIcon,
 } from "lucide-react";
 import { type ReactNode, Suspense } from "react";
@@ -35,8 +36,10 @@ import { BreadcrumbSchema } from "@/components/schema/breadcrumb-schema";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/components/ui/link";
+import { ShareMenu } from "@/components/ui/share-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { WishlistHeart } from "@/components/wishlist/heart";
 import { shopConfig } from "@/lib/config";
 import {
   getProductPurchaseOptions,
@@ -47,6 +50,8 @@ import {
   toStaticOptionGroups,
 } from "@/lib/product";
 import type { ProductDetails, ProductVariant, SelectedOptions } from "@/lib/product/types";
+
+import { SizeGuide } from "./size-guide";
 
 export function ProductDetailSection({
   product,
@@ -90,11 +95,11 @@ export function ProductDetailSection({
           aria-label="Breadcrumb"
           className="hidden flex-wrap items-center gap-1.5 text-xs text-muted-foreground lg:flex"
         >
-          <Link href="/" className="transition-colors hover:text-primary">
+          <Link href="/" className="transition-colors hover:text-foreground">
             Home
           </Link>
           <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden="true" />
-          <Link href="/collections/all" className="transition-colors hover:text-primary">
+          <Link href="/collections/all" className="transition-colors hover:text-foreground">
             All Jewelry
           </Link>
           <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden="true" />
@@ -104,7 +109,7 @@ export function ProductDetailSection({
         </nav>
 
         <div
-          className="grid gap-6 lg:grid-cols-10 lg:items-start lg:gap-10"
+          className="relative grid gap-6 lg:grid-cols-10 lg:items-start lg:gap-10"
           data-slot="product-details"
         >
           <ProductMediaArea product={product} selectedOptionsPromise={selectedOptionsPromise} />
@@ -196,13 +201,11 @@ function ProductInfoArea({
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
   const { descriptionHtml, handle, options } = product;
-  const uniformStock = product.allVariantsInStock;
   const singleVariant = product.variantsCount === 1;
-  const showBuyLabel = uniformStock && !singleVariant;
   const allInStock = product.defaultVariant?.availableForSale ?? product.availableForSale;
   const hasOptions = options.some((option) => option.values.length > 1);
   return (
-    <div className="grid gap-7 lg:sticky lg:top-22 lg:col-span-4">
+    <div className="grid min-w-0 gap-7 lg:sticky lg:top-22 lg:col-span-4">
       <div
         className="grid gap-6 data-[uniform-price=true]:gap-6"
         data-uniform-price={product.hasUniformPricing}
@@ -212,18 +215,28 @@ function ProductInfoArea({
             aria-label="Breadcrumb"
             className="flex items-center gap-1.5 text-xs text-muted-foreground lg:hidden"
           >
-            <Link href="/" className="shrink-0 transition-colors hover:text-primary">
+            <Link href="/" className="shrink-0 transition-colors hover:text-foreground">
               Home
             </Link>
             <ChevronRightIcon className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
-            <Link href="/collections/all" className="shrink-0 transition-colors hover:text-primary">
+            <Link
+              href="/collections/all"
+              className="shrink-0 transition-colors hover:text-foreground"
+            >
               All Jewelry
             </Link>
           </nav>
 
-          <h1 className="font-serif text-3xl leading-[1.12] font-normal text-foreground sm:text-4xl">
-            {product.title}
-          </h1>
+          <div className="flex items-start justify-between gap-3 lg:pr-14">
+            <h1 className="min-w-0 font-serif text-[clamp(2.25rem,4vw,3.75rem)] font-normal leading-[1.04] tracking-tight text-foreground">
+              {product.title}
+            </h1>
+            <WishlistHeart id={product.id} title={product.title} />
+          </div>
+          <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
+            <ShareMenu title={product.title} />
+            {!product.isGiftCard && <SizeGuide />}
+          </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {product.hasUniformPricing ? (
@@ -272,7 +285,6 @@ function ProductInfoArea({
                 allInStock={allInStock}
                 hasOptions={hasOptions}
                 product={product}
-                showLabel={showBuyLabel}
               />
             }
           >
@@ -282,26 +294,29 @@ function ProductInfoArea({
 
         <div className="grid gap-3 rounded-2xl border border-border/70 bg-card/80 p-4 text-xs text-muted-foreground">
           <div className="flex items-start gap-2.5">
-            <TruckIcon className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
+            <TruckIcon className="mt-0.5 size-4 shrink-0 text-foreground" strokeWidth={1.75} />
             <span>
               <strong className="font-medium text-foreground">Complimentary US shipping</strong> on
               orders $50+ ($5.99 standard under $50).
             </span>
           </div>
           <div className="flex items-start gap-2.5">
-            <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
+            <ShieldCheckIcon
+              className="mt-0.5 size-4 shrink-0 text-foreground"
+              strokeWidth={1.75}
+            />
             <span>
               <strong className="font-medium text-foreground">Secure checkout</strong> powered by
               Shopify, with PayPal Express and major cards.
             </span>
           </div>
           <div className="flex items-start gap-2.5">
-            <HelpCircleIcon className="mt-0.5 size-4 shrink-0 text-primary" strokeWidth={1.75} />
+            <HelpCircleIcon className="mt-0.5 size-4 shrink-0 text-foreground" strokeWidth={1.75} />
             <span>
               Questions or returns? Visit{" "}
               <Link
                 href="/support"
-                className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+                className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
               >
                 Order help &amp; returns
               </Link>
@@ -395,12 +410,10 @@ function ProductInfoFallback({
   allInStock,
   hasOptions,
   product,
-  showLabel,
 }: {
   allInStock: boolean;
   hasOptions: boolean;
   product: ProductDetails;
-  showLabel: boolean;
 }) {
   return (
     <div className="grid gap-6">
@@ -411,11 +424,7 @@ function ProductInfoFallback({
       {product.isGiftCard ? (
         <GiftCardPurchaseFormFallback />
       ) : (
-        <BuyButtonsFallback
-          allInStock={allInStock}
-          showLabel={showLabel}
-          variant={product.defaultVariant}
-        />
+        <BuyButtonsFallback allInStock={allInStock} variant={product.defaultVariant} />
       )}
     </div>
   );
@@ -485,11 +494,9 @@ function QuantityPickerFallback() {
 
 function BuyButtonsFallback({
   allInStock,
-  showLabel,
   variant,
 }: {
   allInStock: boolean;
-  showLabel: boolean;
   variant: ProductVariant | undefined;
 }) {
   const { plans, selectedPlan } = getProductPurchaseOptions(variant);
@@ -510,9 +517,14 @@ function BuyButtonsFallback({
           Buy now
         </div>
       </div>
-      <div className="flex h-12 items-center justify-center rounded-full border border-border bg-card text-sm font-medium">
-        {showLabel ? (allInStock ? "Add to Cart" : "Sold Out") : null}
-      </div>
+      <button
+        type="button"
+        disabled
+        aria-label={allInStock ? "Add to Cart" : "Sold out"}
+        className="product-cart-icon absolute right-2 top-2 z-10 grid place-items-center lg:right-0 lg:top-0"
+      >
+        <ShoppingCart />
+      </button>
       {shopConfig.pdp.buyWithShop.isEnabled && !selectedPlan && !variant?.requiresSellingPlan ? (
         <div
           className={cn(
@@ -531,13 +543,13 @@ export function ProductDetailSkeleton() {
   return (
     <div aria-busy="true" className="grid gap-6">
       <Skeleton className="hidden h-4 w-56 lg:block" />
-      <div className="grid gap-6 lg:grid-cols-10 lg:items-start lg:gap-10">
+      <div className="relative grid gap-6 lg:grid-cols-10 lg:items-start lg:gap-10">
         <div className="lg:col-span-6">
           {/* Media blocks stay static; a pulsing skeleton in the LCP slot flashes harder than an empty image canvas. */}
           <div className="-mx-5 aspect-square w-[calc(100%+2.5rem)] bg-card lg:hidden" />
           <div className="hidden aspect-square w-full rounded-2xl border border-border/50 bg-card lg:block" />
         </div>
-        <div className="grid gap-7 lg:sticky lg:top-22 lg:col-span-4">
+        <div className="grid min-w-0 gap-7 lg:sticky lg:top-22 lg:col-span-4">
           <div className="grid gap-6">
             <div className="grid gap-2.5">
               <Skeleton className="h-9 w-3/4" />
@@ -563,7 +575,7 @@ export function ProductDetailSkeleton() {
                   {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
                   <Skeleton className="h-12 min-w-36 flex-1 rounded-full" />
                 </div>
-                <Skeleton className="h-12 w-full rounded-full" />
+                <Skeleton className="absolute top-2 right-2 size-11 rounded-full lg:top-0 lg:right-0" />
                 {shopConfig.pdp.buyWithShop.isEnabled ? (
                   <Skeleton className="h-12 w-full rounded-full" />
                 ) : null}

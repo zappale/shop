@@ -1,5 +1,6 @@
 {
   "ignorePatterns": [
+    "components/liquid-glass/**",
     "app/globals.css",
     ".next/**",
     "dist/**",

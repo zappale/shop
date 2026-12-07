@@ -5,6 +5,8 @@ import { cn } from "cn";
 import { XIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
+import { Button } from "./button";
+
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }
@@ -56,7 +58,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "bg-card fixed z-60 flex flex-col gap-5 shadow-lg transition ease-out data-open:duration-250 data-closed:duration-200",
+          "bg-card fixed z-60 motion-reduce:transition-none flex flex-col gap-5 shadow-lg transition ease-out data-open:duration-250 data-closed:duration-200",
           side === "right" &&
             "inset-y-0 right-0 h-full w-[calc(100%-2.5rem)] max-w-md border-l data-starting-style:translate-x-full data-ending-style:translate-x-full",
           side === "left" &&
@@ -71,7 +73,10 @@ function SheetContent({
       >
         {children}
         {closeButton && (
-          <SheetPrimitive.Close className="ring-offset-background focus-visible:ring-ring absolute top-3 right-2.5 flex size-10 cursor-pointer max-md:size-11 items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none">
+          <SheetPrimitive.Close
+            render={<Button size="icon" variant="ghost" aria-label="Close" />}
+            className="ring-offset-background focus-visible:ring-ring absolute top-3 right-2.5 flex size-10 cursor-pointer max-md:size-11 items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
+          >
             <XIcon className="size-5" />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>

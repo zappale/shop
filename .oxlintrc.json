@@ -5,6 +5,7 @@
     "suspicious": "warn"
   },
   "ignorePatterns": [
+    "components/liquid-glass/**",
     ".next/**",
     "dist/**",
     "build/**",

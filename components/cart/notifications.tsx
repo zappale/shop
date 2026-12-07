@@ -1,40 +1,44 @@
 "use client";
 
-import { XIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { useCart } from "@/lib/cart/client";
 
-const DISMISS_AFTER_MS = 5000;
-
 export function CartNotifications() {
-  const errorAt = useCart((state) =>
-    state.errors.network.length > 0 ? state.errors.networkUpdatedAt : null,
+  const pending = useCart(
+    (state) => state.loading || state.revalidating || state.pending.lines.size > 0,
   );
-  const [dismissedAt, setDismissedAt] = useState<number | null>(null);
-
+  const quantity = useCart((state) => state.data.totalQuantity);
+  const errors = useCart((state) => state.errors);
+  const previous = useRef<number | null>(null);
+  const adding = useRef(false);
   useEffect(() => {
-    if (errorAt === null) return;
-    const timeout = setTimeout(() => setDismissedAt(errorAt), DISMISS_AFTER_MS);
-    return () => clearTimeout(timeout);
-  }, [errorAt]);
-
-  if (errorAt === null || dismissedAt === errorAt) return null;
-
-  return (
-    <div
-      className="fixed right-5 bottom-20 z-50 flex max-w-sm items-center gap-2.5 rounded-lg border border-destructive/20 bg-background px-4 py-2.5 text-sm text-destructive shadow-lg"
-      role="alert"
-    >
-      <span>We couldn&apos;t update your cart. Please try again.</span>
-      <button
-        aria-label="Dismiss"
-        className="flex cursor-pointer items-center text-muted-foreground transition-colors hover:text-foreground"
-        onClick={() => setDismissedAt(errorAt)}
-        type="button"
-      >
-        <XIcon className="size-4" />
-      </button>
-    </div>
-  );
+    function trackAdd(event: SubmitEvent) {
+      if (
+        event.defaultPrevented ||
+        !(event.target instanceof HTMLFormElement) ||
+        !event.target.elements.namedItem("merchandiseId")
+      )
+        return;
+      adding.current = event.submitter?.getAttribute("name") !== "buy-now";
+    }
+    document.addEventListener("submit", trackAdd, true);
+    return () => document.removeEventListener("submit", trackAdd, true);
+  }, []);
+  useEffect(() => {
+    if (pending) return;
+    if (adding.current && previous.current !== null && quantity > previous.current)
+      toast.success("Added to cart");
+    previous.current = quantity;
+    adding.current = false;
+  }, [quantity, pending]);
+  useEffect(() => {
+    if (!errors.lastUpdatedAt) return;
+    const message =
+      errors.network.at(-1)?.message ??
+      [...errors.lines.values(), errors.cart].flatMap((group) => group.userErrors)[0]?.message;
+    if (message) toast.error(message);
+  }, [errors.lastUpdatedAt, errors.network, errors.lines, errors.cart]);
+  return null;
 }

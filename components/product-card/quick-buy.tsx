@@ -13,7 +13,7 @@ import type { ProductFormInput } from "@/lib/product/types";
 
 interface QuickBuyContextValue {
   activeVariantId: string | null;
-  beginQuickBuy: (variantId: string) => boolean;
+  beginQuickBuy: (variantId: string, control: HTMLElement | null) => boolean;
   endSubmission: () => void;
   hasItems: boolean;
   isBuyingNow: boolean;
@@ -33,8 +33,8 @@ export function QuickBuyProvider({ children }: { children: ReactNode }) {
     pending: isSubmitting,
   });
 
-  function beginQuickBuy(variantId: string) {
-    if (!beginBuyNow(variantId, 1)) return false;
+  function beginQuickBuy(variantId: string, control: HTMLElement | null) {
+    if (!beginBuyNow(variantId, 1, null, control)) return false;
     setActiveVariantId(variantId);
     setIsSubmitting(true);
     return true;
@@ -96,7 +96,8 @@ function QuickBuyForm({ title, variantId }: Omit<QuickBuyProps, "product">) {
   const { onSubmit, ...form } = formProps({
     afterSubmit: quickBuy.markBuyNowSubmitted,
     beforeSubmit: (event) => {
-      if (!canBuy || !quickBuy.beginQuickBuy(variantId)) event.preventDefault();
+      if (!canBuy || !quickBuy.beginQuickBuy(variantId, event.nativeEvent.submitter))
+        event.preventDefault();
     },
   });
 

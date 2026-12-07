@@ -10,6 +10,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { shopConfig } from "@/lib/config";
 import type { MenuItem } from "@/lib/menu/types";
@@ -25,13 +26,15 @@ export function MobileMenu({ items }: { items: MenuItem[] }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
-            className="-ml-2 flex size-11 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent md:hidden"
+            className="-ml-2 flex size-11 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent lg:hidden"
             aria-label="Menu"
           >
             <Menu className="size-5" />
-          </button>
+          </Button>
         }
       />
       <SheetContent side="left" className="gap-0 bg-background">
@@ -44,8 +47,8 @@ export function MobileMenu({ items }: { items: MenuItem[] }) {
         <nav className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           <MobileMenuList defaultExpanded={defaultExpanded} items={items} onLinkClick={close} />
         </nav>
-        <div className="border-t border-border/70 bg-secondary/50 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <p className="text-xs font-medium tracking-[0.04em] text-primary">
+        <div className="border-t border-border/70 bg-card px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <p className="text-xs font-medium tracking-[0.04em] text-foreground">
             Complimentary US shipping on orders $50+
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -76,7 +79,7 @@ function MobileMenuList({
             <MenuLink
               url={item.url}
               onClick={onLinkClick}
-              className="flex min-h-12 items-center font-serif text-xl text-foreground transition-colors hover:text-primary"
+              className="flex min-h-12 items-center font-serif text-xl text-foreground transition-colors hover:text-foreground"
             >
               {item.title}
             </MenuLink>
@@ -100,7 +103,7 @@ function MobileMenuList({
                 <MenuLink
                   url={item.url}
                   onClick={onLinkClick}
-                  className="mt-3 inline-flex min-h-10 items-center gap-1.5 pl-3 text-xs font-medium tracking-[0.08em] uppercase text-primary transition-opacity hover:opacity-75"
+                  className="mt-3 inline-flex min-h-10 items-center gap-1.5 pl-3 text-xs font-medium tracking-[0.08em] uppercase text-foreground transition-opacity hover:opacity-75"
                 >
                   <span>{`View all ${item.title}`}</span>
                   <ArrowRightIcon className="size-3.5" aria-hidden="true" />
@@ -113,7 +116,7 @@ function MobileMenuList({
             <MenuLink
               url={item.url}
               onClick={onLinkClick}
-              className="flex min-h-12 items-center font-serif text-xl text-foreground transition-colors hover:text-primary"
+              className="flex min-h-12 items-center font-serif text-xl text-foreground transition-colors hover:text-foreground"
             >
               {item.title}
             </MenuLink>
@@ -132,7 +135,7 @@ function NestedItems({ items, onLinkClick }: { items: MenuItem[]; onLinkClick: (
           <MenuLink
             url={item.url}
             onClick={onLinkClick}
-            className="flex min-h-10 items-center text-sm font-medium text-foreground/85 transition-colors hover:text-primary"
+            className="flex min-h-10 items-center text-sm font-medium text-foreground/85 transition-colors hover:text-foreground"
           >
             {item.title}
           </MenuLink>
@@ -143,7 +146,7 @@ function NestedItems({ items, onLinkClick }: { items: MenuItem[]; onLinkClick: (
                   <MenuLink
                     url={leaf.url}
                     onClick={onLinkClick}
-                    className="flex min-h-9 items-center text-sm text-muted-foreground transition-colors hover:text-primary"
+                    className="flex min-h-9 items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {leaf.title}
                   </MenuLink>

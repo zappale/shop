@@ -5,7 +5,6 @@ import {
   usePredictiveSearch as useHydrogenPredictiveSearch,
   usePredictiveSearchActions,
 } from "@shopify/hydrogen/react";
-import { useCallback, useState } from "react";
 
 import type { PredictiveSearchResult } from "@/lib/search/types";
 
@@ -33,7 +32,7 @@ interface HydrogenPredictiveSearchData extends PredictiveSearchData {
 export function usePredictiveSearch() {
   const { clear, search } = usePredictiveSearchActions();
   const state = useHydrogenPredictiveSearch<HydrogenPredictiveSearchData>();
-  const [activeIndex, setActiveIndex] = useState(-1);
+
   const results: PredictiveSearchResult | null =
     state.status !== "success"
       ? null
@@ -53,28 +52,16 @@ export function usePredictiveSearch() {
             title: product.title,
           })),
           queries: state.result.items.queries,
+          articles: state.result.items.articles,
+          collections: state.result.items.collections,
         };
 
-  const setQuery = useCallback(
-    (query: string) => {
-      setActiveIndex(-1);
-      void search(query);
-    },
-    [search],
-  );
-
-  const reset = useCallback(() => {
-    clear();
-    setActiveIndex(-1);
-  }, [clear]);
-
   return {
-    activeIndex,
-    isLoading: state.status === "loading",
-    query: state.term,
-    reset,
+    search,
+    clear,
     results,
-    setActiveIndex,
-    setQuery,
+    loading: state.status === "loading",
+    term: state.status === "success" ? state.result.term : "",
+    total: state.status === "success" ? state.result.total : 0,
   };
 }

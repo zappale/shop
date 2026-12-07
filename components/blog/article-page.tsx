@@ -1,12 +1,17 @@
+import { ActionLink } from "@/components/ui/action-link";
 import { Container } from "@/components/ui/container";
 import { Image } from "@/components/ui/image";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { Prose } from "@/components/ui/prose";
 import { Sections } from "@/components/ui/sections";
+import { ShareMenu } from "@/components/ui/share-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getBlog } from "@/lib/blog/server";
 import type { BlogArticle } from "@/lib/blog/types";
 import { shopConfig } from "@/lib/config";
+
+import { ArticleCard } from "./article-card";
 
 export interface ArticlePageProps {
   article: BlogArticle;
@@ -34,7 +39,11 @@ export function ArticlePageSkeleton() {
   );
 }
 
-export function ArticlePage({ article }: ArticlePageProps) {
+export async function ArticlePage({ article }: ArticlePageProps) {
+  const related =
+    (await getBlog({ handle: article.blogHandle, limit: 4 }))?.articles
+      .filter((item) => item.handle !== article.handle)
+      .slice(0, 3) ?? [];
   const publishedAt = new Intl.DateTimeFormat(shopConfig.localization.locale, {
     dateStyle: "long",
   }).format(new Date(article.publishedAt));
@@ -49,7 +58,9 @@ export function ArticlePage({ article }: ArticlePageProps) {
             >
               {article.blogTitle}
             </Link>
-            <h1 className="text-3xl tracking-tight sm:text-4xl md:text-5xl">{article.title}</h1>
+            <h1 className="font-serif text-3xl tracking-tight sm:text-4xl md:text-5xl">
+              {article.title}
+            </h1>
             <div className="flex flex-wrap justify-center gap-x-2 text-muted-foreground text-sm">
               {article.author && <span>{article.author}</span>}
               {article.author && <span aria-hidden>·</span>}
@@ -75,6 +86,20 @@ export function ArticlePage({ article }: ArticlePageProps) {
               dangerouslySetInnerHTML={{ __html: article.body ?? "" }}
             />
           </Prose>
+          <div className="flex justify-center gap-3">
+            <ShareMenu title={article.title} />
+            <ActionLink href="/collections/all">Shop the collection</ActionLink>
+          </div>
+          {related.length > 0 && (
+            <section>
+              <h2 className="mb-4 font-serif text-3xl">More from the journal</h2>
+              <div className="grid gap-5 sm:grid-cols-3">
+                {related.map((item) => (
+                  <ArticleCard key={item.handle} article={item} />
+                ))}
+              </div>
+            </section>
+          )}
         </Sections>
       </Container>
     </Page>

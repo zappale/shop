@@ -2,7 +2,7 @@
 
 import NextImage, { type ImageLoaderProps, type ImageProps } from "next/image";
 
-type StorefrontImageProps = Omit<ImageProps, "priority" | "sizes"> &
+type StorefrontImageProps = Omit<ImageProps, "priority"> &
   (
     | { fill: true }
     | { height: NonNullable<ImageProps["height"]>; width: NonNullable<ImageProps["width"]> }
@@ -15,14 +15,14 @@ function shopifyImageLoader({ src, width }: ImageLoaderProps) {
   return url.href;
 }
 
-export function Image({ loader, src, ...props }: StorefrontImageProps) {
+export function Image({ loader, src, sizes = "100vw", ...props }: StorefrontImageProps) {
   const isShopifyImage = typeof src === "string" && src.startsWith("https://cdn.shopify.com/");
 
   return (
     <NextImage
       {...props}
       loader={loader ?? (isShopifyImage ? shopifyImageLoader : undefined)}
-      sizes="100vw"
+      sizes={sizes}
       src={src}
     />
   );

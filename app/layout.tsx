@@ -14,13 +14,15 @@ import { CartStandardActionsScript } from "@/components/cart/standard-actions";
 import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
 import { SiteSchema } from "@/components/schema/site-schema";
+import { GlassNotifications } from "@/components/ui/glass-notifications";
+import { WishlistProvider } from "@/components/wishlist/provider";
 import { seedCartData } from "@/lib/cart/server";
 import { shopConfig } from "@/lib/config";
 
 export const ensureStatic = "prefetch";
 
 export const viewport: Viewport = {
-  themeColor: "#faf7f2",
+  themeColor: "#ffffff",
 };
 
 const cormorant = Cormorant_Garamond({
@@ -66,18 +68,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteSchema />
 
         <CartProviderWrapper cartData={cartData}>
-          <Nav />
-          <main id="main-content" className="flex flex-1 flex-col min-w-0">
-            {children}
-          </main>
-          <Footer />
-          <CartUI />
-          <Suspense>
-            <ActionBar>{shopConfig.agent.isEnabled && <AgentButton />}</ActionBar>
-          </Suspense>
-          <Suspense>
-            <AnalyticsComponents />
-          </Suspense>
+          <WishlistProvider>
+            <Nav />
+            <main id="main-content" className="flex flex-1 flex-col min-w-0">
+              {children}
+            </main>
+            <Footer />
+            <CartUI />
+            <GlassNotifications />
+            <Suspense>
+              <ActionBar>{shopConfig.agent.isEnabled && <AgentButton />}</ActionBar>
+            </Suspense>
+            <Suspense>
+              <AnalyticsComponents />
+            </Suspense>
+          </WishlistProvider>
         </CartProviderWrapper>
       </body>
     </html>

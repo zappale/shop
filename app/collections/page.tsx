@@ -50,7 +50,7 @@ export default async function CollectionsPage() {
               aria-label="Breadcrumb"
               className="flex items-center gap-1.5 text-xs text-muted-foreground"
             >
-              <Link href="/" className="transition-colors hover:text-primary">
+              <Link href="/" className="transition-colors hover:text-foreground">
                 Home
               </Link>
               <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden="true" />

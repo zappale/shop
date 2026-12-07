@@ -15,6 +15,8 @@ export interface SearchSuggestion {
 }
 
 export interface PredictiveSearchResult {
+  articles: { handle: string; title: string; blog: { handle: string } }[];
+  collections: { handle: string; title: string }[];
   products: PredictiveSearchProduct[];
   queries: SearchSuggestion[];
 }

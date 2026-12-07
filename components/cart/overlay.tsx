@@ -43,7 +43,7 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
   return (
     <Sheet open={isOverlayOpen} onOpenChange={setOverlayOpen}>
       <SheetContent
-        className="gap-0 bg-background p-0"
+        className="gap-0 bg-card p-0"
         closeButton={false}
         initialFocus={
           checkoutFallback === "checkout-retry"
@@ -61,6 +61,7 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
             <CartCountBadge />
           </div>
           <SheetClose
+            render={<Button size="icon" variant="ghost" />}
             aria-label="Close cart"
             className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:size-9"
           >
@@ -82,7 +83,7 @@ function OverlayContent({ checkoutButton }: { checkoutButton: Ref<HTMLButtonElem
   const isRetry = checkoutFallback === "checkout-retry";
   const checkoutNotice = checkoutFallback ? (
     <p
-      className="rounded-xl border border-border/70 bg-secondary/50 px-3.5 py-2.5 text-sm text-muted-foreground"
+      className="rounded-xl border border-border/70 bg-card px-3.5 py-2.5 text-sm text-muted-foreground"
       role="status"
     >
       {cart.lines.nodes.length > 0
@@ -98,7 +99,7 @@ function OverlayContent({ checkoutButton }: { checkoutButton: Ref<HTMLButtonElem
         className="flex h-full items-center justify-center gap-2.5 text-sm text-muted-foreground"
         role="status"
       >
-        <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
+        <Loader2 className="size-4 animate-spin text-foreground" aria-hidden="true" />
         {isLoading ? "Loading bag…" : "Updating bag…"}
       </div>
     );
@@ -109,7 +110,7 @@ function OverlayContent({ checkoutButton }: { checkoutButton: Ref<HTMLButtonElem
         {checkoutNotice}
         <CartWarnings />
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <div className="flex size-14 items-center justify-center rounded-full bg-secondary text-primary">
+          <div className="flex size-14 items-center justify-center rounded-full bg-secondary text-foreground">
             <HandbagIcon className="size-6" strokeWidth={1.5} />
           </div>
           <div className="grid gap-1.5">

@@ -11,10 +11,12 @@ export interface BlogIndexProps {
 
 export function BlogIndex({ blog }: BlogIndexProps) {
   return (
-    <Page className="pt-2.5 md:pt-10">
+    <Page className="pt-8 md:pt-14">
       <Container>
         <Sections className="gap-5">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl">{blog.title}</h1>
+          <h1 className="border-b border-border pb-5 font-serif text-5xl tracking-tight sm:text-6xl lg:text-7xl">
+            {blog.title}
+          </h1>
           {blog.articles.length > 0 ? (
             <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
               {blog.articles.map((article) => (
@@ -32,7 +34,7 @@ export function BlogIndex({ blog }: BlogIndexProps) {
 
 export function BlogIndexSkeleton() {
   return (
-    <Page aria-busy="true" className="pt-2.5 md:pt-10">
+    <Page aria-busy="true" className="pt-8 md:pt-14">
       <Container>
         <Sections className="gap-5">
           <Skeleton className="h-9 w-1/2 sm:h-10 md:h-12" />

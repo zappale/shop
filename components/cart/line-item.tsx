@@ -1,11 +1,13 @@
 "use client";
 
 import type { CartLine as HydrogenCartLine } from "@shopify/hydrogen";
-import { MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { Trash2Icon } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { useCart, useIsHydrated } from "@/lib/cart/client";
 import type { CartLine } from "@/lib/cart/types";
 import { formatPrice } from "@/lib/money";
@@ -110,7 +112,10 @@ function CartLineItem({ item }: CartLineItemProps) {
           <div className="grid min-w-0 gap-2">
             <div className="grid gap-1">
               {href ? (
-                <Link href={href} className="cursor-pointer transition-colors hover:text-primary">
+                <Link
+                  href={href}
+                  className="cursor-pointer transition-colors hover:text-foreground"
+                >
                   <h3 className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
                     {title}
                   </h3>
@@ -169,20 +174,19 @@ function CartLineItem({ item }: CartLineItemProps) {
         >
           {(register) => (
             <>
-              <div
-                aria-label="Item quantity"
-                className="grid h-11 grid-cols-[2.75rem_2rem_2.75rem] rounded-full bg-card ring-1 ring-border ring-inset lg:h-8 lg:grid-cols-[2rem_1.5rem_2rem]"
-                role="group"
+              <QuantityStepper
+                lineName={lineName}
+                decrease={{
+                  ...register("decrease"),
+                  type: "submit",
+                  disabled: isOptimistic || !canUpdateQuantity || quantity <= 1,
+                }}
+                increase={{
+                  ...register("increase"),
+                  type: "submit",
+                  disabled: isOptimistic || !canUpdateQuantity || quantity >= 99,
+                }}
               >
-                <button
-                  {...register("decrease")}
-                  type="submit"
-                  aria-label={`Decrease quantity: ${lineName}`}
-                  className="flex h-full cursor-pointer items-center justify-center rounded-full p-0 enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={isOptimistic || !canUpdateQuantity || quantity <= 1}
-                >
-                  <MinusIcon className="size-3 shrink-0" />
-                </button>
                 <input
                   key={quantity}
                   {...register("quantity", { interactive: true, value: quantity })}
@@ -198,17 +202,10 @@ function CartLineItem({ item }: CartLineItemProps) {
                   }}
                   readOnly={!isHydrated}
                 />
-                <button
-                  {...register("increase")}
-                  type="submit"
-                  aria-label={`Increase quantity: ${lineName}`}
-                  className="flex h-full cursor-pointer items-center justify-center rounded-full p-0 enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={isOptimistic || !canUpdateQuantity || quantity >= 99}
-                >
-                  <PlusIcon className="size-3 shrink-0" />
-                </button>
-              </div>
-              <button
+              </QuantityStepper>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 {...register("remove")}
                 type="submit"
                 className="flex size-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors enabled:hover:bg-accent enabled:hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 lg:size-8"
@@ -216,7 +213,7 @@ function CartLineItem({ item }: CartLineItemProps) {
                 aria-label={`Remove item: ${lineName}`}
               >
                 <Trash2Icon className="size-4" />
-              </button>
+              </Button>
             </>
           )}
         </CartLineForm>

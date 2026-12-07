@@ -36,7 +36,7 @@ export function AgentButton() {
         onTouchStart={mount}
         type="button"
       >
-        <MessageCircle className="size-4 text-primary" />
+        <MessageCircle className="size-4 text-foreground" />
         <span className="sr-only">Open Shop Agent</span>
       </button>
       {mounted && <AgentPanel onOpenChange={setOpen} open={open} triggerRef={triggerRef} />}

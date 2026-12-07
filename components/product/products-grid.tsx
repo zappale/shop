@@ -33,19 +33,30 @@ interface ProductsGridProps {
   title: string;
 }
 
-export function ProductsGrid({
+export function ProductsGrid(props: ProductsGridProps) {
+  return (
+    <Suspense fallback={<ProductsGridSkeleton count={props.limit} />}>
+      <ProductsGridContent {...props} />
+    </Suspense>
+  );
+}
+
+async function ProductsGridContent({
   collectionUrl,
   eagerCount = 0,
   eyebrow,
   limit,
   title,
 }: ProductsGridProps) {
+  const { products } = await getSearchIndexProducts({ limit });
+  if (!products.length) return null;
+  const priorityIndex = eagerCount > 1 && products[1]?.featuredImage ? 1 : 0;
   return (
     <section className="grid gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
           {eyebrow ? (
-            <p className="text-xs font-medium tracking-[0.16em] uppercase text-brand-gold">
+            <p className="text-xs font-medium tracking-[0.16em] uppercase text-primary">
               {eyebrow}
             </p>
           ) : null}
@@ -54,50 +65,27 @@ export function ProductsGrid({
         {collectionUrl && (
           <Link
             href={collectionUrl}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             <span>View All</span>
             <ArrowRightIcon className="size-4" aria-hidden="true" />
           </Link>
         )}
       </div>
-      <Suspense fallback={<ProductsGridSkeleton count={limit} />}>
-        <ProductsGridContent eagerCount={eagerCount} limit={limit} outOfStockText="Sold Out" />
-      </Suspense>
+      <QuickBuyProvider>
+        <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-5 lg:grid-cols-4">
+          {products.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              fetchPriority={eagerCount > 0 && index === priorityIndex ? "high" : undefined}
+              loading={index < eagerCount ? "eager" : "lazy"}
+              product={product}
+              outOfStockText="Sold Out"
+              quickShopText="Choose options"
+            />
+          ))}
+        </div>
+      </QuickBuyProvider>
     </section>
-  );
-}
-
-async function ProductsGridContent({
-  eagerCount,
-  limit,
-  outOfStockText,
-}: {
-  eagerCount: number;
-  limit: number;
-  outOfStockText: string;
-}) {
-  // Use the search index (not the products connection) so these match the first items on /collections/all.
-  const { products } = await getSearchIndexProducts({
-    limit,
-  });
-  if (products.length === 0) return null;
-  // The second image in the home grid is the measured mobile LCP candidate.
-  const priorityIndex = eagerCount > 1 && products[1]?.featuredImage ? 1 : 0;
-  return (
-    <QuickBuyProvider>
-      <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-5 lg:grid-cols-4">
-        {products.map((product, index) => (
-          <ProductCard
-            key={product.id}
-            fetchPriority={eagerCount > 0 && index === priorityIndex ? "high" : undefined}
-            loading={index < eagerCount ? "eager" : "lazy"}
-            product={product}
-            outOfStockText={outOfStockText}
-            quickShopText="Choose options"
-          />
-        ))}
-      </div>
-    </QuickBuyProvider>
   );
 }

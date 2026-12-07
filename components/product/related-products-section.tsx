@@ -7,14 +7,14 @@ function RelatedProductsSectionSkeleton({ limit }: { limit: number }) {
   return (
     <section aria-busy="true" className="grid gap-6">
       <div className="grid gap-1">
-        <p className="text-xs font-medium tracking-[0.16em] uppercase text-brand-gold">
+        <p className="text-xs font-medium tracking-[0.16em] uppercase text-primary">
           Complete the Look
         </p>
         <h2 className="font-serif text-3xl font-normal text-foreground sm:text-4xl">
           You May Also Like
         </h2>
       </div>
-      <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-5 lg:grid-cols-4">
+      <div className="grid auto-cols-[43%] grid-flow-col gap-3.5 overflow-hidden pb-2 sm:grid-flow-row sm:grid-cols-4 sm:gap-5">
         {Array.from({ length: limit }, (_, index) => (
           <ProductCardSkeleton key={index} />
         ))}
@@ -29,14 +29,14 @@ async function Render({ handle, limit }: { handle: string; limit: number }) {
   return (
     <section className="grid gap-6">
       <div className="grid gap-1">
-        <p className="text-xs font-medium tracking-[0.16em] uppercase text-brand-gold">
+        <p className="text-xs font-medium tracking-[0.16em] uppercase text-primary">
           Complete the Look
         </p>
         <h2 className="font-serif text-3xl font-normal text-foreground sm:text-4xl">
           You May Also Like
         </h2>
       </div>
-      <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:gap-5 lg:grid-cols-4">
+      <div className="grid snap-x snap-proximity auto-cols-[43%] grid-flow-col gap-3.5 overflow-x-auto pb-2 [&>article]:snap-start sm:grid-flow-row sm:grid-cols-4 sm:gap-5">
         {related.slice(0, limit).map((product) => (
           <ProductCard key={product.id} product={product} outOfStockText="Sold Out" />
         ))}

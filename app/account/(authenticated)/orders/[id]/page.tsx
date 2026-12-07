@@ -7,8 +7,8 @@ import {
   OrderStatusBadge,
 } from "@/components/account/order-display";
 import { AccountPageHeader } from "@/components/account/page-header";
+import { ActionLink } from "@/components/ui/action-link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { OrderLineItem } from "@/lib/customer/types";
@@ -70,13 +70,15 @@ async function OrderDetailContent({ params }: { params: Promise<{ id: string }> 
       ) : null}
 
       <div className="flex gap-2">
-        <Button
-          variant="outline"
+        <ActionLink
+          secondary
           size="sm"
-          render={<a href={order.statusPageUrl} target="_blank" rel="noopener noreferrer" />}
+          href={order.statusPageUrl}
+          target="_blank"
+          rel="noopener noreferrer"
         >
           View order status
-        </Button>
+        </ActionLink>
       </div>
     </>
   );

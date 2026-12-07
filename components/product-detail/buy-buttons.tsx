@@ -2,13 +2,16 @@
 
 import { getShopPayButtonUrl } from "@shopify/hydrogen";
 import { cn } from "cn";
-import { HandbagIcon, Loader2, MinusIcon, PlusIcon } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { ShoppingCart, Loader2 } from "lucide-react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
 
 import { useCartDrawer } from "@/components/cart/context";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
-import { BUY_NOW_PATH } from "@/lib/cart";
-import { useBuyNow, useIsHydrated } from "@/lib/cart/client";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { BUY_NOW_PATH, getCartProductQuantity } from "@/lib/cart";
+import { checkoutOrigin, playCheckoutRipple } from "@/lib/cart/checkout-ripple";
+import { useBuyNow, useIsHydrated, useCart } from "@/lib/cart/client";
 import { shopConfig } from "@/lib/config";
 import { formatPrice } from "@/lib/money";
 import type { Money } from "@/lib/money/types";
@@ -49,6 +52,15 @@ export function BuyButtons({
   });
   const [isStartingShopPay, setIsStartingShopPay] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const actionButtonId = useId();
+  const cartErrorAt = useCart((state) => state.errors.lastUpdatedAt);
+  const [addition, setAddition] = useState<{
+    variant: string;
+    plan: string | null;
+    expected: number;
+    errorAt: number;
+    confirmed: boolean;
+  } | null>(null);
   const [purchaseOption, setPurchaseOption] = useState("");
   const [inlineBuyButton, setInlineBuyButton] = useState<HTMLButtonElement | null>(null);
   const [showStickyBuy, setShowStickyBuy] = useState(false);
@@ -85,6 +97,22 @@ export function BuyButtons({
     window.addEventListener("pageshow", handlePageShow);
     return () => window.removeEventListener("pageshow", handlePageShow);
   }, []);
+  const finishAddition = useEffectEvent(() => {
+    if (!addition) return;
+    setAddition(null);
+    if (
+      addition.confirmed &&
+      cartErrorAt === addition.errorAt &&
+      getCartProductQuantity(cart, addition.variant, addition.plan) >= addition.expected
+    ) {
+      onAddToCart?.();
+      openOverlay();
+    } else toast.error("Couldn't add to cart");
+  });
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Hydrogen publishes the confirmed cart separately from native form completion.
+    if (addition && !pending && !isUpdatingCart) finishAddition();
+  }, [addition, pending, isUpdatingCart]);
   if (!selectedVariant) {
     return null;
   }
@@ -126,20 +154,41 @@ export function BuyButtons({
     return "Add to Cart";
   };
   const purchaseForm = formProps({
-    afterSubmit: markBuyNowSubmitted,
+    afterSubmit: () => {
+      setAddition((previous) => (previous ? { ...previous, confirmed: true } : null));
+      markBuyNowSubmitted();
+    },
     beforeSubmit: (event) => {
       if (!canAdd || isPurchasePending) {
         event.preventDefault();
         return;
       }
       if (event.nativeEvent.submitter?.getAttribute("name") === "buy-now") {
-        if (!beginBuyNow(selectedVariant.id, quantity, selectedPlan?.sellingPlan.id)) {
+        if (
+          !beginBuyNow(
+            selectedVariant.id,
+            quantity,
+            selectedPlan?.sellingPlan.id,
+            event.nativeEvent.submitter,
+          )
+        ) {
           event.preventDefault();
         }
         return;
       }
-      onAddToCart?.();
-      openOverlay();
+      if (stickyMobile) {
+        const plan = selectedPlan?.sellingPlan.id ?? null;
+        setAddition({
+          confirmed: false,
+          errorAt: cartErrorAt,
+          variant: selectedVariant.id,
+          plan,
+          expected: getCartProductQuantity(cart, selectedVariant.id, plan) + quantity,
+        });
+      } else {
+        onAddToCart?.();
+        openOverlay();
+      }
     },
   });
   return (
@@ -165,20 +214,18 @@ export function BuyButtons({
       <input type="hidden" {...register("quantity", { value: quantity })} />
       <div className="flex flex-wrap gap-2.5">
         {quantityPicker ? (
-          <div
-            aria-label="Item quantity"
-            className="grid h-12 w-32 shrink-0 grid-cols-[3rem_2rem_3rem] rounded-full bg-card ring-1 ring-border ring-inset"
-            role="group"
+          <QuantityStepper
+            decrease={{
+              type: "button",
+              disabled: quantity === 1 || isPurchasePending,
+              onClick: () => setQuantity((q) => Math.max(1, q - 1)),
+            }}
+            increase={{
+              type: "button",
+              disabled: quantity === 99 || isPurchasePending,
+              onClick: () => setQuantity((q) => Math.min(99, q + 1)),
+            }}
           >
-            <button
-              type="button"
-              aria-label="Decrease quantity"
-              className="flex size-12 cursor-pointer items-center justify-center rounded-full p-0 transition-colors enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={quantity === 1 || isPurchasePending}
-              onClick={() => setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))}
-            >
-              <MinusIcon className="size-4 shrink-0" />
-            </button>
             <span
               aria-live="polite"
               className="flex h-12 w-8 items-center justify-center text-sm font-medium tabular-nums"
@@ -186,16 +233,7 @@ export function BuyButtons({
             >
               {quantity}
             </span>
-            <button
-              type="button"
-              aria-label="Increase quantity"
-              className="flex size-12 cursor-pointer items-center justify-center rounded-full p-0 transition-colors enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={quantity === 99 || isPurchasePending}
-              onClick={() => setQuantity((currentQuantity) => Math.min(99, currentQuantity + 1))}
-            >
-              <PlusIcon className="size-4 shrink-0" />
-            </button>
-          </div>
+          </QuantityStepper>
         ) : null}
         <Button
           {...buyNowButton}
@@ -207,11 +245,28 @@ export function BuyButtons({
       </div>
       <Button
         {...register("addToCart", {})}
-        className="h-12 w-full"
-        disabled={!canAdd || isPurchasePending}
-        variant="outline"
+        id={actionButtonId}
+        type="submit"
+        size={stickyMobile ? "icon" : "lg"}
+        className={
+          stickyMobile
+            ? "product-cart-icon absolute right-2 top-2 z-10 lg:right-0 lg:top-0"
+            : "w-full"
+        }
+        disabled={!canAdd || isPurchasePending || Boolean(addition) || isUpdatingCart}
+        aria-label={getButtonText()}
+        title={getButtonText()}
+        aria-busy={Boolean(addition) || undefined}
       >
-        {getButtonText()}
+        {stickyMobile ? (
+          addition ? (
+            <Loader2 className="animate-spin" />
+          ) : (
+            <ShoppingCart />
+          )
+        ) : (
+          getButtonText()
+        )}
       </Button>
       {buyWithShop && !selectedPlan && !selectedVariant.requiresSellingPlan ? (
         <a
@@ -224,12 +279,16 @@ export function BuyButtons({
           )}
           data-selection-unresolved={isSelectionUnresolved}
           href={shopPayUrl ?? undefined}
-          onClick={(event) => {
+          onClick={async (event) => {
             if (!shopPayUrl || isStartingShopPay) {
               event.preventDefault();
               return;
             }
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
             setIsStartingShopPay(true);
+            await playCheckoutRipple(checkoutOrigin(event.currentTarget));
+            window.location.assign(shopPayUrl);
           }}
           rel="nofollow"
         >
@@ -258,14 +317,14 @@ export function BuyButtons({
           </span>
           <div className="flex items-center gap-2">
             <Button
-              {...register("addToCart", {})}
+              type="button"
+              onClick={() => document.getElementById(actionButtonId)?.click()}
               aria-label="Add to Cart"
-              className="h-11 px-3.5"
+              className="product-cart-icon"
               disabled={!canAdd || isPurchasePending}
               variant="outline"
             >
-              <HandbagIcon className="size-4" aria-hidden="true" />
-              <span>Add</span>
+              <ShoppingCart className="size-4" aria-hidden="true" />
             </Button>
             <Button {...buyNowButton} className="h-11 min-w-28 px-4">
               {buyNowContent}

@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { DiscountBadge } from "@/components/product/discount-badge";
 import { Price } from "@/components/product/price";
+import { Badge } from "@/components/ui/badge";
 import { Image } from "@/components/ui/image";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { getDiscountPercent } from "@/lib/product";
@@ -60,7 +61,7 @@ function ProductCardImage({
     <div
       data-slot="product-card-image"
       className={cn(
-        "relative aspect-square overflow-hidden rounded-xl border border-border/60 bg-card transition-colors duration-300 group-hover:border-primary/30",
+        "relative aspect-[4/5] overflow-hidden rounded-lg border border-border/60 bg-card transition-colors duration-300 group-hover:border-primary/30",
         className,
       )}
     >
@@ -69,18 +70,18 @@ function ProductCardImage({
           src={src}
           alt={alt}
           {...(width && height ? { height, width } : { fill: true })}
-          className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
           fetchPriority={fetchPriority}
+          sizes="(min-width: 1024px) 24vw, (min-width: 640px) 33vw, 50vw"
           loading={loading}
         />
       ) : (
         <ImagePlaceholder className="size-full" />
       )}
       {outOfStock && (
-        <div className="absolute inset-0 flex items-center justify-center bg-foreground/35 backdrop-blur-[1px]">
-          <span className="rounded-full bg-background/95 px-3 py-1 text-xs font-medium tracking-[0.06em] uppercase text-foreground shadow-xs">
-            {outOfStockText}
-          </span>
+        <div className="absolute left-2 top-2">
+          <Badge className="bg-card text-foreground">Sold</Badge>
+          <span className="sr-only">{outOfStockText}</span>
         </div>
       )}
       {children}
@@ -105,7 +106,7 @@ function ProductCardTitle({ className, children, ...props }: ComponentProps<"h3"
     <h3
       data-slot="product-card-title"
       className={cn(
-        "line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary",
+        "line-clamp-2 min-h-[2.55em] font-serif text-lg font-medium leading-[1.25] sm:text-xl text-foreground transition-colors group-hover:text-foreground",
         className,
       )}
       {...props}
@@ -176,7 +177,7 @@ function ProductCardSkeleton({ className, quickBuy }: { className?: string; quic
       data-slot="product-card-skeleton"
       className={cn("flex flex-col overflow-hidden", className)}
     >
-      <ImagePlaceholder className="aspect-square animate-pulse rounded-xl border border-border/50" />
+      <ImagePlaceholder className="aspect-[4/5] animate-pulse rounded-lg border border-border/50" />
       <div className="grid gap-1.5 pt-3 pb-0.5">
         <div className="grid min-h-[2.5rem] content-start gap-1.5">
           <div className="h-4 w-full animate-pulse rounded bg-accent" />

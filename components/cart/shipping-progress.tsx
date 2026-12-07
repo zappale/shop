@@ -24,14 +24,14 @@ export function ShippingProgress({ cart }: ShippingProgressProps) {
 
   return (
     <div
-      className="grid gap-2 rounded-xl border border-border/70 bg-secondary/50 px-3.5 py-3"
+      className="grid gap-2 rounded-xl border border-border/70 bg-card px-3.5 py-3"
       role="status"
     >
       <div className="flex items-center gap-2 text-xs text-foreground">
         {unlocked ? (
           <CheckCircle2Icon className="size-4 shrink-0 text-positive" strokeWidth={1.75} />
         ) : (
-          <TruckIcon className="size-4 shrink-0 text-primary" strokeWidth={1.75} />
+          <TruckIcon className="size-4 shrink-0 text-foreground" strokeWidth={1.75} />
         )}
         {unlocked ? (
           <span className="font-medium text-positive">
@@ -40,7 +40,7 @@ export function ShippingProgress({ cart }: ShippingProgressProps) {
         ) : (
           <span>
             Add{" "}
-            <strong className="font-semibold text-primary tabular-nums">
+            <strong className="font-semibold text-foreground tabular-nums">
               {formatPrice({ amount: remaining.toFixed(2), currencyCode: "USD" })}
             </strong>{" "}
             more for complimentary US standard shipping
@@ -49,11 +49,7 @@ export function ShippingProgress({ cart }: ShippingProgressProps) {
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-border/80">
         <div
-          className={
-            unlocked
-              ? "h-full rounded-full bg-positive transition-[width,background-color] duration-200 ease-out"
-              : "h-full rounded-full bg-primary transition-[width,background-color] duration-200 ease-out"
-          }
+          className="h-full rounded-full bg-primary motion-safe:transition-[width] duration-200 ease-out"
           style={{ width: `${progress}%` }}
         />
       </div>
