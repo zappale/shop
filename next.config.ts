@@ -5,6 +5,7 @@ import { shopConfig } from "./lib/config";
 import { withShopConfig } from "./lib/config/server";
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   cacheComponents: true,
   images: {
     deviceSizes: [1320, 1920],

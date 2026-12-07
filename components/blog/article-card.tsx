@@ -21,7 +21,6 @@ export function ArticleCard({ article }: ArticleCardProps) {
             alt={article.image.altText}
             className="object-cover transition-transform duration-300 hover:scale-105"
             fill
-            sizes="100vw"
             src={article.image.url}
           />
         ) : (

@@ -85,13 +85,7 @@ function CartLineItem({ item }: CartLineItemProps) {
     : undefined;
   const image = merchandise?.image;
   const imageContent = image?.url ? (
-    <Image
-      src={image.url}
-      alt={image.altText || title}
-      fill
-      className="object-cover"
-      sizes="100vw"
-    />
+    <Image src={image.url} alt={image.altText || title} fill className="object-cover" />
   ) : (
     <ImagePlaceholder className="size-full" />
   );

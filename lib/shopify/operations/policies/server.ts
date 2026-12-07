@@ -50,7 +50,7 @@ export async function fetchShopPolicies({
   assertStorefrontOk(response, "getShopPolicies");
 
   return Object.values(response.data.shop)
-    .filter((policy): policy is ShopPolicy => policy !== null && policy !== undefined)
+    .filter((policy) => policy != null)
     .map((policy) => ({ ...policy, body: sanitizeShopifyHtml(policy.body) }));
 }
 

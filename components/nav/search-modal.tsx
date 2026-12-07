@@ -311,7 +311,6 @@ function ProductResult({
           alt={product.featuredImage.altText}
           width={56}
           height={56}
-          sizes="100vw"
           className="size-14 shrink-0 rounded-lg border border-border/50 bg-secondary/40 object-cover"
         />
       ) : (

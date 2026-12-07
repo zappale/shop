@@ -1,5 +1,6 @@
 import type { ProductInput } from "@shopify/hydrogen";
 
+import type { SanitizedHtml } from "@/lib/content/types";
 import type { Image, Video } from "@/lib/media/types";
 import type { Money } from "@/lib/money/types";
 import type { PageInfo } from "@/lib/pagination/types";
@@ -104,7 +105,7 @@ export interface ProductDetails extends ProductCard {
   defaultVariant?: ProductVariant;
   defaultVariantSku?: string;
   description: string;
-  descriptionHtml: string;
+  descriptionHtml: SanitizedHtml;
   encodedVariantAvailability?: string;
   encodedVariantExistence?: string;
   hasUniformPricing: boolean;

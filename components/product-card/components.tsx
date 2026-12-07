@@ -72,7 +72,6 @@ function ProductCardImage({
           className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           fetchPriority={fetchPriority}
           loading={loading}
-          sizes="100vw"
         />
       ) : (
         <ImagePlaceholder className="size-full" />

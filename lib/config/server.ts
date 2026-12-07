@@ -18,11 +18,14 @@ function assertRequiredEnv(phase: string) {
   // Next typegen uses the production-build phase but does not need Shopify credentials.
   if (process.argv.includes("typegen")) return;
 
-  const missingShopify = [
-    "NEXT_PUBLIC_SHOPIFY_SHOP_ID",
-    "NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN",
-    "NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN",
-  ].filter((key) => !process.env[key]);
+  const missingShopify = Object.entries({
+    NEXT_PUBLIC_SHOPIFY_SHOP_ID: process.env.NEXT_PUBLIC_SHOPIFY_SHOP_ID,
+    NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN:
+      process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN,
+    NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN,
+  })
+    .filter(([, value]) => !value)
+    .map(([key]) => key);
 
   if (missingShopify.length > 0) {
     throw new Error(
@@ -31,11 +34,14 @@ function assertRequiredEnv(phase: string) {
   }
 
   if (shopConfig.auth.isEnabled) {
-    const missing = [
-      "CUSTOMER_ACCOUNT_SESSION_SECRET",
-      "SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_ID",
-      "SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_SECRET",
-    ].filter((key) => !process.env[key]);
+    const missing = Object.entries({
+      CUSTOMER_ACCOUNT_SESSION_SECRET: process.env.CUSTOMER_ACCOUNT_SESSION_SECRET,
+      SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_ID: process.env.SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_ID,
+      SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_SECRET:
+        process.env.SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_SECRET,
+    })
+      .filter(([, value]) => !value)
+      .map(([key]) => key);
 
     if (missing.length > 0) {
       throw new Error(

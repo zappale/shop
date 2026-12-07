@@ -1,5 +1,6 @@
 import { flattenConnection } from "@shopify/hydrogen";
 
+import type { SanitizedHtml } from "@/lib/content/types";
 import type { Image, Video } from "@/lib/media/types";
 import type {
   Category,
@@ -242,7 +243,10 @@ function hasUniformPriceRange(product: ShopifyProduct): boolean {
   return compareAtPriceRange.minVariantPrice.amount === compareAtPriceRange.maxVariantPrice.amount;
 }
 
-export function transformShopifyProductDetails(product: ShopifyProduct): ProductDetails {
+export function transformShopifyProductDetails(
+  product: ShopifyProduct,
+  descriptionHtml: SanitizedHtml,
+): ProductDetails {
   const variants = product.variants
     ? flattenConnection(product.variants).map(transformVariant)
     : undefined;
@@ -270,7 +274,7 @@ export function transformShopifyProductDetails(product: ShopifyProduct): Product
     defaultVariantSelectedOptions: defaultVariant?.selectedOptions ?? [],
     defaultVariantSku: product.selectedOrFirstAvailableVariant?.sku || undefined,
     description: product.description,
-    descriptionHtml: product.descriptionHtml,
+    descriptionHtml,
     encodedVariantAvailability: product.encodedVariantAvailability ?? undefined,
     encodedVariantExistence: product.encodedVariantExistence ?? undefined,
     ...extractMediaFromProduct(product),

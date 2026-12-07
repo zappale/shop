@@ -47,7 +47,6 @@ function MediaImage({
       height={item.image.height}
       width={item.image.width}
       className={cn("absolute inset-0 size-full object-cover", className)}
-      sizes="100vw"
       {...(priority ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
       draggable={false}
     />
@@ -313,7 +312,6 @@ export function ColorImageCarouselItems({ images, title }: { images: ImageType[]
           height={image.height}
           width={image.width}
           className="absolute inset-0 size-full object-cover"
-          sizes="100vw"
           {...(idx === 0 ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
           draggable={false}
         />

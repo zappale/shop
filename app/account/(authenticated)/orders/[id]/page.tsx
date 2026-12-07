@@ -87,13 +87,7 @@ function OrderLineItemRow({ item }: { item: OrderLineItem }) {
     <li className="flex items-center gap-3 p-3">
       <div className="relative size-14 shrink-0 overflow-hidden rounded-md bg-muted">
         {item.image ? (
-          <Image
-            src={item.image.url}
-            alt={item.image.altText}
-            fill
-            className="object-cover"
-            sizes="100vw"
-          />
+          <Image src={item.image.url} alt={item.image.altText} fill className="object-cover" />
         ) : null}
       </div>
       <div className="min-w-0 flex-1">

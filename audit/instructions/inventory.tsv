@@ -1,0 +1,43 @@
+path	bytes	sha256	scope	body_opened_runs	startup_runs	working_bytes	units	restatements	enforceable	judgment
+.agents/skills/build-shop/SKILL.md	14647	ad08d7642452c6c41167e99b7a795d47ca555e13a347fd2ae0dca021ed68c11f	coding guidance	6	6	0	136	36	78	22
+.agents/skills/build-shop/agents/openai.yaml	290	b38645093e7194036d000cb6c52a833a7cdee638deb1dcd5f224c1de0e48dc52	coding skill metadata	0	0	0	3	3	0	0
+.agents/skills/build-shop/references/cart-account.md	3320	25a6309abd2c3bf206892ee5bb42f679374c038b04b8bb795dfbd0d1274f1da6	coding guidance	0	0	0	31	8	18	5
+.agents/skills/build-shop/references/cart-provider.md	4753	f7ebbb9ef225f18be1a4d385259d755dc255c97cc99ebea7b9329f2a90d6a818	coding guidance	0	0	0	57	24	30	3
+.agents/skills/build-shop/references/commerce-flows.md	3824	c29f7f2c460868a8cb3bf4a57c7e2f9c02fe577a0e46eb56856605ef48d74791	coding guidance	0	0	0	37	6	29	2
+.agents/skills/build-shop/references/home.md	2419	5a1797f45bd799ed4905be16bad38230d0a14866cf67a27c87b83b4e36293b43	coding guidance	0	0	0	26	6	16	4
+.agents/skills/build-shop/references/pdp.md	3766	e900a62d34abc995ced9cde1924b1cf06edecfbf6d59b424ea4e59e5af7c590e	coding guidance	0	0	0	34	9	24	1
+.agents/skills/build-shop/references/plp-search.md	7436	38c36976a3caf6a6d232131cbd4ba20a742ea610244cbb37e14c658787e93121	coding guidance	0	0	0	60	40	19	1
+.agents/skills/build-shop/references/rendering-architecture.md	10194	dd050b9c693078b4eeb9618a74bcad9c6402b3e8abeae7143629a2a6631c9a0a	coding guidance	6	0	0	90	15	69	6
+.agents/skills/build-shop/scripts/audit-storefront.mjs	3400	5f4e124f33a2bd20b627b29ca398d7e102d5aca2045299a76f728f7580b8408a	executable under coding skill	0	0	0	1	1	0	0
+.agents/skills/enable-analytics/SKILL.md	8269	3a33515548735e74e89fc1f9093d6997258ce150a8d6b02b1eeb3f7f080a3e34	coding guidance	0	6	0	67	20	43	4
+.agents/skills/enable-i18n/SKILL.md	26111	0b85d42561b0f7ee8387b1eedd1d784ac8848a88a894b762cbde49aeb56216d6	coding guidance	0	6	0	186	25	152	9
+.agents/skills/enable-shopify-markets/SKILL.md	29349	1aabf43c89d7790bd8eabfb86a8b5b04c833769a26ceeb440f2898a90adab281	coding guidance	0	6	0	254	45	193	16
+.agents/skills/enable-shopify-menus/SKILL.md	7104	2fec8c36e9a1e0d0ef677357f0417628b99912d640b1919f5040a58e0bc38038	coding guidance	0	6	0	46	16	23	7
+.agents/skills/init-vercel-shop/SKILL.md	1651	d09ee57f536e4090afdcd2b0b2feb405c36b79559a02df3a241df711e1711fe6	coding guidance	0	6	0	18	2	7	9
+.agents/skills/init-vercel-shop/references/storefront-token.md	2836	88fdb229d9075f5bd63c229d0ad56a53810e48738239a1c49e08768249857edd	coding guidance	0	0	0	27	3	20	4
+.agents/skills/shopify-graphql-reference/SKILL.md	3873	52069ddb89ea343bb32f8411a0949dce1ace69db14132b3c43a4a685cc84b516	coding guidance	0	6	0	37	6	20	11
+.agents/skills/shopify-graphql-reference/references/REFERENCE.md	11668	59274ac9b722fc907dbdfd24818971eff36c1e39bc85d61a781e667bccee74d5	coding guidance	0	0	0	84	36	43	5
+.agents/skills/update-shop/SKILL.md	9073	ba4998101ec1d7e828c9fad3f0eccac1386e3eda1df1fc65d3fa74ac8bcd1c03	coding guidance	0	6	0	88	15	39	34
+.claude/skills	17	3c74c93317f015d16370349a76529b6f8332c808bdd589e7640eeba6a1b1b874	coding skill discovery symlink	0	0	0	1	1	0	0
+.oxfmtrc.json	285	56c714601c5698a667f7d277223961918175bc35edf78175a888658e5f9f6122	existing executable configuration	0	0	285	1	1	0	0
+.oxlintrc.json	661	a20900178186339f6e0ab7bb346f8bbd39dbd4c734d664c28683df8f213f7ec4	existing executable configuration	0	0	919	1	1	0	0
+AGENTS.md	20203	b6332be3547ce9b39c26552d5a9d22a363af0697b94760896a62eaecbd19c123	coding guidance	5	18	97	168	38	83	47
+README.md	4737	ccf768c452424b584436205c3c2fa2f035ba5fcafc6d3807da4ce040d98d329e	human operations and coding guidance	0	0	1802	52	36	16	0
+agent/instructions.ts	3713	af46e12a0ead48aa1604e919cef9e027dac4c7ff62cdbca9eef0fc4867828aee	Eve shopper system instructions	0	0	3713	41	7	28	6
+agent/lib/profile.ts	2586	336575bcc49c0e2d5060fbe6f8188cd414b7bcd305cbad5078e8537bcb90d80b	existing executable configuration	0	0	2586	1	1	0	0
+agent/skills/liquid-glass/SKILL.md	25655	ef11ae99b310d5f5f619f7bb8556b38b13c9d2e5d58b0f858b15f3b774e52b19	Eve runtime skill	0	0	0	201	87	86	28
+agent/skills/liquid-glass/references/components.md	263460	5142321029454545bfffce49bb175162661c0d7d9d9dd45fd5d1a64452dea0e4	Eve runtime skill	0	0	0	1140	896	99	145
+agent/skills/liquid-glass/references/layout.md	8748	c2b410e8e3722304d481823ea7d971a551c915f4ae830a522c901e96b6039633	Eve runtime skill	0	0	0	61	17	40	4
+agent/tools/browse-collections.ts	1670	345b8c678426961dff0035a027b723b9f899f117481b87e0aaac025a1086295e	Eve model-facing tool descriptions in executable API	0	0	1670	3	3	0	0
+agent/tools/get-cart.ts	1072	156be362b92a3b576de193cb69e21b1bd352ceb0dd9002c98e943e4a9fc4ffa9	Eve model-facing tool descriptions in executable API	0	0	1072	2	1	1	0
+agent/tools/get-product-details.ts	1053	ca50e2244e0fbf04427a203bbd371fc57d5e9ebbd2e4ec833093f324703ac850	Eve model-facing tool descriptions in executable API	0	0	1053	3	2	0	1
+agent/tools/get-recommendations.ts	941	86f5a3df76fc4169abb2892dc13b6eb32a6aac45fe76bc8fd16751460036e4c7	Eve model-facing tool descriptions in executable API	0	0	941	1	1	0	0
+agent/tools/navigate.ts	1589	18c9a3050d8e7c1244458d4da489df6c4a0f9faadee89fe9d6486961f78193c6	Eve model-facing tool descriptions in executable API	0	0	1589	2	2	0	0
+agent/tools/present-products.ts	886	7bd2305b7ff80d51dae82b4341ef139d16154fcf3426ce58db0030fcc72b750d	Eve model-facing tool descriptions in executable API	0	0	886	4	2	2	0
+agent/tools/search-policies.ts	919	f526b66bacb4bb01f3f984b4cccfe96a11adb3d00ce65904fce6113515dfe614	Eve model-facing tool descriptions in executable API	0	0	919	2	2	0	0
+agent/tools/search-products.ts	3738	c35d956b2338d4631b798d1ff56c25466b3c130a0bd497d96a5c256b0cfb612e	Eve model-facing tool descriptions in executable API	0	0	3738	7	3	4	0
+agent/tools/update-cart.ts	5817	8a08b30a0e2dacc9bb1b7863abffb95f4256e003112efed65078c6750f1d1285	Eve model-facing tool descriptions in executable API	0	0	5817	11	4	7	0
+app/llms.txt/route.ts	3140	11629b82d91d377e9f330f0959c4451e5b37b9b6ee0e88de4b75eab2bbba216a	public machine-readable storefront guide	0	0	3140	14	13	0	1
+docs/STORE_SETUP.zh-CN.md	7613	30659e7e7d9c09496ecb2697cdd7f7f740db09081c15b4d149d50cb2a3c17265	human operations and coding guidance	0	0	6144	88	61	21	6
+skills-lock.json	340	3f7657d828a0e09b74682a12288b5607cce774d22d3a72111367e065a1db66f6	runtime skill provenance	0	0	0	1	1	0	0
+turbo.json	947	75fd149ab73a5981a1672ad6b5f14d9e5414ec0ddbb0d548b952b21e3b37d5ca	existing executable configuration	15	0	963	1	1	0	0

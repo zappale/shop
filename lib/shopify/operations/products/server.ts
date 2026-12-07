@@ -120,10 +120,10 @@ export async function fetchProduct({
   const { data } = response;
 
   if (!data.product) return undefined;
-  return {
-    ...transformShopifyProductDetails(data.product),
-    descriptionHtml: sanitizeShopifyHtml(data.product.descriptionHtml),
-  };
+  return transformShopifyProductDetails(
+    data.product,
+    sanitizeShopifyHtml(data.product.descriptionHtml),
+  );
 }
 
 const GET_PRODUCT_VARIANT_QUERY = gql(
@@ -255,10 +255,12 @@ export async function fetchProductWithVariants({
     if (response.errors?.length) throw new Error("Shopify getProductWithVariants returned errors.");
     return undefined;
   }
-  const product = transformShopifyProductDetails(data.product);
+  const product = transformShopifyProductDetails(
+    data.product,
+    sanitizeShopifyHtml(data.product.descriptionHtml),
+  );
   return {
     ...product,
-    descriptionHtml: sanitizeShopifyHtml(data.product.descriptionHtml),
     variantsComplete: product.variantsComplete && !response.errors?.length,
   };
 }

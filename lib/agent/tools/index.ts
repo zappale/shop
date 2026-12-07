@@ -1,4 +1,3 @@
-// Eve names each tool after its file in agent/tools/, so rename both together.
 export const AGENT_TOOL = {
   browseCollections: "browse-collections",
   getCart: "get-cart",
