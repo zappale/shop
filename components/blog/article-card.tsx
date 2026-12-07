@@ -15,11 +15,16 @@ export function ArticleCard({ article }: ArticleCardProps) {
   }).format(new Date(article.publishedAt));
   return (
     <article className="grid content-start gap-4">
-      <Link className="relative aspect-3/2 overflow-hidden rounded-xl" href={href}>
+      <Link
+        aria-label={article.title}
+        className="relative aspect-3/2 overflow-hidden rounded-xl"
+        href={href}
+      >
         {article.image ? (
           <Image
             alt={article.image.altText}
             className="object-cover transition-transform duration-300 hover:scale-105"
+            sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
             fill
             src={article.image.url}
           />
@@ -31,7 +36,7 @@ export function ArticleCard({ article }: ArticleCardProps) {
         <time className="text-muted-foreground text-sm" dateTime={article.publishedAt}>
           {publishedAt}
         </time>
-        <h2 className="font-medium text-xl tracking-tight">
+        <h2 className="font-serif font-medium text-2xl leading-tight tracking-tight">
           <Link className="hover:underline" href={href}>
             {article.title}
           </Link>

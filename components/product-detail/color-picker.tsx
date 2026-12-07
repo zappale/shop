@@ -37,7 +37,7 @@ export function ColorPicker({
               selected={value.selected}
             />
           );
-          if (!value.exists) {
+          if (!value.exists || !value.available) {
             return (
               <button
                 key={value.name}

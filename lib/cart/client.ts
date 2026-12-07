@@ -16,6 +16,7 @@ import { useAgentCartPending } from "@/lib/agent/cart/client";
 import { prepareCheckoutAction } from "@/lib/cart/action";
 import { shopConfig } from "@/lib/config";
 
+import { checkoutOrigin, playCheckoutRipple } from "./checkout-ripple";
 import { getCartProductQuantity } from "./index";
 import type { cartHandlers } from "./request";
 import type { Cart, CheckoutFallback } from "./types";
@@ -59,6 +60,7 @@ export function useCheckout() {
   const [checkoutRequest, setCheckoutRequest] = useState<CheckoutRequest | null>(null);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const checkoutErrorId = useId();
+  const rippleOrigin = useRef<ReturnType<typeof checkoutOrigin> | null>(null);
   const attempt = useRef<object | null>(null);
   const latestCartState = useRef(cartState);
   const recentCart = useRef<{ confirmedAt: number; data: Cart } | null>(null);
@@ -137,6 +139,13 @@ export function useCheckout() {
       const checkoutUrl =
         (!shopConfig.auth.isEnabled && (freshCheckoutUrl ?? recentCheckoutUrl)) ||
         (await prepareCheckoutAction()).checkoutUrl;
+      if (
+        checkoutUrl &&
+        attempt.current === currentAttempt &&
+        latestCartState.current.data === cart
+      ) {
+        await playCheckoutRipple(rippleOrigin.current);
+      }
       if (attempt.current !== currentAttempt) return;
       if (latestCartState.current.data !== cart) {
         setCheckoutError("Your cart changed. Please try checkout again.");
@@ -155,8 +164,13 @@ export function useCheckout() {
     setIsCheckingOut(false);
   }
 
-  function requestCheckout() {
+  function captureCheckoutOrigin(control?: Element | null) {
+    rippleOrigin.current = checkoutOrigin(control);
+  }
+
+  function requestCheckout(control?: Element | null) {
     if (checkoutRequest) return;
+    captureCheckoutOrigin(control);
     if (!canQueueCheckout) {
       void handleCheckout();
       return;
@@ -213,6 +227,7 @@ export function useCheckout() {
 
   return {
     canQueueCheckout,
+    captureCheckoutOrigin,
     cart,
     cartErrorAt,
     checkoutError,
@@ -241,13 +256,26 @@ interface BuyNowOptions {
 }
 
 export function useBuyNow({ onReview, pending = false }: BuyNowOptions) {
-  const { cart, cartErrorAt, checkoutError, handleCheckout, isCheckingOut, isUpdatingCart } =
-    useCheckout();
+  const {
+    cart,
+    cartErrorAt,
+    checkoutError,
+    captureCheckoutOrigin,
+    handleCheckout,
+    isCheckingOut,
+    isUpdatingCart,
+  } = useCheckout();
   const [addition, setAddition] = useState<CheckoutAddition | null>(null);
   const isBuyingNow = addition !== null || isCheckingOut;
 
-  function beginBuyNow(variantId: string, quantity: number, sellingPlanId: string | null = null) {
+  function beginBuyNow(
+    variantId: string,
+    quantity: number,
+    sellingPlanId: string | null = null,
+    control?: Element | null,
+  ) {
     if (isBuyingNow || isUpdatingCart || pending) return false;
+    captureCheckoutOrigin(control);
     setAddition({
       cartId: cart.id,
       errorAt: cartErrorAt,

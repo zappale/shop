@@ -97,3 +97,22 @@ export async function fetchBlogArticle({
     sanitizeShopifyHtml(blog.articleByHandle.contentHtml),
   );
 }
+
+const SEARCH_ARTICLES = gql(`#graphql
+  query searchArticles($query: String!, $country: CountryCode, $language: LanguageCode) @inContext(country:$country,language:$language) {
+    search(query:$query,first:4,types:[ARTICLE]) {
+      nodes { ... on Article { title handle blog { handle } } }
+    }
+  }
+`);
+
+export async function findJournalArticles(query: string) {
+  if (!query.trim()) return [];
+  const response = await storefront.request(SEARCH_ARTICLES, { variables: { query } });
+  assertStorefrontOk(response, "searchArticles");
+  return response.data.search.nodes.flatMap((node) =>
+    "blog" in node
+      ? [{ title: node.title, href: `/blogs/${node.blog.handle}/${node.handle}` }]
+      : [],
+  );
+}

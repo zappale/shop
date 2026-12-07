@@ -113,7 +113,7 @@ async function CollectionCategoryTabs({ currentHandle }: { currentHandle: string
               "inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
               isActive
                 ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card text-foreground/85 hover:border-primary/40 hover:bg-accent hover:text-primary",
+                : "border-border bg-card text-foreground/85 hover:border-primary/40 hover:bg-accent hover:text-foreground",
             )}
           >
             {tab.title}
@@ -151,18 +151,18 @@ function CollectionHeader({
     <>
       <BreadcrumbSchema items={breadcrumbItems} />
       <CollectionSchema collection={{ description, handle, title, updatedAt }} />
-      <header className="grid gap-2">
+      <header className="grid gap-3">
         <nav
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
         >
-          <Link href="/" className="transition-colors hover:text-primary">
+          <Link href="/" className="transition-colors hover:text-foreground">
             {homeLabel}
           </Link>
           {!isAll ? (
             <>
               <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden="true" />
-              <Link href="/collections" className="transition-colors hover:text-primary">
+              <Link href="/collections" className="transition-colors hover:text-foreground">
                 Collections
               </Link>
             </>
@@ -172,7 +172,7 @@ function CollectionHeader({
             {title}
           </span>
         </nav>
-        <h1 className="font-serif text-3xl font-normal text-foreground sm:text-4xl md:text-5xl">
+        <h1 className="font-serif text-5xl font-normal leading-none tracking-tight text-foreground md:text-6xl">
           <Link href={`/collections/${handle}`}>{title}</Link>
         </h1>
         {description ? (

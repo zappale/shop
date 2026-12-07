@@ -1,4 +1,8 @@
+import { ShoppingCart } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
+import { WishlistHeart } from "@/components/wishlist/heart";
 import { buildProductUrl } from "@/lib/product";
 import type { ProductCard as ProductCardType, ProductFormInput } from "@/lib/product/types";
 
@@ -11,6 +15,7 @@ import {
   ProductCardSkeleton,
   ProductCardTitle,
 } from "./components";
+import { QuickAdd } from "./quick-add";
 import { QuickBuy } from "./quick-buy";
 import { QuickShop } from "./quick-shop";
 
@@ -19,6 +24,7 @@ export interface ProductCardProps {
   loading?: "eager" | "lazy";
   outOfStockText?: string;
   product: ProductCardType;
+  wishlistPurchase?: boolean;
   quickShopText?: string;
 }
 
@@ -45,6 +51,7 @@ export function ProductCard({
   outOfStockText,
   product,
   quickShopText,
+  wishlistPurchase,
 }: ProductCardProps) {
   const href = buildProductUrl(
     product.handle,
@@ -55,7 +62,7 @@ export function ProductCard({
   const quickBuyForm = quickShopLabel ? getQuickBuyForm(product) : undefined;
   // The stretched link leaves the card's purchase controls outside the anchor.
   return (
-    <ProductCardRoot>
+    <ProductCardRoot data-catalog-actions={wishlistPurchase ? undefined : true}>
       <ProductCardImageContainer>
         <ProductCardImage
           src={product.featuredImage?.url}
@@ -66,7 +73,43 @@ export function ProductCard({
           outOfStock={!product.availableForSale}
           outOfStockText={outOfStockText}
           width={product.featuredImage?.width}
-        />
+        >
+          <div className="absolute right-2 top-2 z-10">
+            {!product.availableForSale ? (
+              <Button
+                size="icon"
+                disabled
+                aria-label={`Sold out: ${product.title}`}
+                className="product-cart-icon"
+              >
+                <ShoppingCart />
+              </Button>
+            ) : product.isGiftCard ? (
+              <Button
+                size="icon"
+                className="product-cart-icon"
+                render={<Link href={href} aria-label={`Configure gift card: ${product.title}`} />}
+              >
+                <ShoppingCart />
+              </Button>
+            ) : product.quickShopVariant ? (
+              <QuickAdd product={product} />
+            ) : (
+              <QuickShop
+                key={href}
+                handle={product.handle}
+                href={href}
+                image={product.featuredImage?.url ?? null}
+                initialSelectedOptions={product.defaultVariantSelectedOptions}
+                label={quickShopLabel ?? "Choose options"}
+                title={product.title}
+              />
+            )}
+          </div>
+          <div className="absolute bottom-2 right-2 z-10">
+            <WishlistHeart compact id={product.id} title={product.title} />
+          </div>
+        </ProductCardImage>
         <ProductCardContent>
           <ProductCardTitle>
             <Link href={href} className="after:absolute after:inset-0">
@@ -80,26 +123,14 @@ export function ProductCard({
             compareAtAmount={product.compareAtPrice?.amount}
             compareAtCurrencyCode={product.compareAtPrice?.currencyCode}
           />
-          {quickBuyForm && product.quickShopVariant ? (
+          {!wishlistPurchase && quickBuyForm && product.quickShopVariant && (
             <QuickBuy
               key={product.quickShopVariant.id}
               product={quickBuyForm}
               title={product.title}
               variantId={product.quickShopVariant.id}
             />
-          ) : quickShopLabel ? (
-            <div className="mt-auto pt-2.5">
-              <QuickShop
-                key={href}
-                handle={product.handle}
-                href={href}
-                image={product.featuredImage?.url ?? null}
-                initialSelectedOptions={product.defaultVariantSelectedOptions}
-                label={quickShopLabel}
-                title={product.title}
-              />
-            </div>
-          ) : null}
+          )}
         </ProductCardContent>
       </ProductCardImageContainer>
     </ProductCardRoot>

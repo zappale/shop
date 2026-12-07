@@ -4,6 +4,7 @@ import { useCollection } from "@shopify/hydrogen/react";
 import { LoaderCircleIcon } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { ProductCard } from "@/components/product-card/product-card";
 import { getBrowseSearch } from "@/lib/collections";
 import { loadMoreBrowseProductsAction } from "@/lib/collections/action";
@@ -50,6 +51,8 @@ export function InfiniteProductGrid({
         return [...prev, ...result.products.filter((product) => !seen.has(product.id))];
       });
       setPageInfo(result.pageInfo);
+    } catch {
+      toast.error("Couldn't load more products");
     } finally {
       setIsLoading(false);
       loadingRef.current = false;

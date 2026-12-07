@@ -1,7 +1,7 @@
 "use client";
 
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { XIcon } from "lucide-react";
+import { ShoppingCart, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -70,13 +70,14 @@ export function QuickShop({
         render={
           <Button
             aria-label={`${label}: ${title}`}
-            className="relative z-10 mt-auto min-h-11 w-full px-3 pt-0 text-xs whitespace-normal sm:text-sm"
+            className="product-cart-icon"
+            size="icon"
+            title={label}
             type="button"
-            variant="outline"
           />
         }
       >
-        {label}
+        <ShoppingCart />
       </DialogTrigger>
       <DialogContent
         aria-describedby={undefined}

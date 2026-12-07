@@ -19,6 +19,7 @@ import { formatCount } from "@/lib/content";
 import { SEARCH_TERM_MAX_LENGTH } from "@/lib/search";
 import { fetchSearchResults } from "@/lib/search/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
+import { findJournalArticles } from "@/lib/shopify/operations/blogs/server";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -66,18 +67,18 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
     fetchSearchResults({ query: getParam(resolved, "q"), statePromise }),
   );
   return (
-    <Page className="pt-5 md:pt-10">
+    <Page className="overflow-x-clip pt-5 md:pt-10">
       <Container>
-        <Sections className="gap-6">
+        <Sections className="grid-cols-1 gap-6">
           <Suspense fallback={null}>
             <SearchAnalyticsTracker searchParamsPromise={searchParams} />
           </Suspense>
-          <header className="grid gap-3">
+          <header className="grid min-w-0 grid-cols-1 gap-3">
             <nav
               aria-label="Breadcrumb"
               className="flex items-center gap-1.5 text-xs text-muted-foreground"
             >
-              <Link href="/" className="transition-colors hover:text-primary">
+              <Link href="/" className="transition-colors hover:text-foreground">
                 Home
               </Link>
               <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden="true" />
@@ -85,7 +86,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
                 Search
               </span>
             </nav>
-            <h1 className="font-serif text-3xl font-normal text-foreground sm:text-4xl md:text-5xl">
+            <h1 className="break-words font-serif text-4xl font-normal tracking-tight text-foreground sm:text-5xl md:text-6xl">
               <Link href="/search">Search</Link>
               <Suspense fallback={null}>
                 <SearchQueryLabel searchParamsPromise={searchParams} />
@@ -102,6 +103,9 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
               statePromise={statePromise}
             />
           </Suspense>
+          <Suspense>
+            <JournalResults searchParams={searchParams} />
+          </Suspense>
         </Sections>
       </Container>
     </Page>
@@ -111,8 +115,8 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
 function SearchFormFallback() {
   return (
     <div className="flex max-w-lg gap-2">
-      <Skeleton className="h-11 flex-1 rounded-full" />
-      <Skeleton className="h-11 w-24 rounded-full" />
+      <Skeleton className="h-12 flex-1 rounded-full" />
+      <Skeleton className="h-12 w-24 rounded-full" />
     </div>
   );
 }
@@ -124,23 +128,28 @@ async function SearchInlineForm({
 }) {
   const query = getParam(await searchParamsPromise, "q") ?? "";
   return (
-    <form action="/search" className="flex max-w-lg items-center gap-2" method="get" role="search">
-      <div className="relative flex-1">
+    <form
+      action="/search"
+      className="grid w-full max-w-lg grid-cols-[minmax(0,1fr)_auto] items-center gap-2"
+      method="get"
+      role="search"
+    >
+      <div className="relative">
         <SearchIcon
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2"
         />
         <Input
           aria-label="Search jewelry"
-          className="h-11 rounded-full border-border bg-card pr-4 pl-10"
+          className="h-12 rounded-full bg-card pl-10"
           defaultValue={query}
           maxLength={SEARCH_TERM_MAX_LENGTH}
           name="q"
-          placeholder="Search necklaces, rings, bracelets..."
+          placeholder="Search jewelry"
           type="search"
         />
       </div>
-      <Button className="h-11 px-6" type="submit">
+      <Button size="lg" type="submit">
         Search
       </Button>
     </form>
@@ -199,4 +208,23 @@ async function SearchResultCount({ resultsPromise }: { resultsPromise: Promise<B
   const { total } = await resultsPromise;
   if (!total) return null;
   return formatCount(total, "Piece");
+}
+
+async function JournalResults({ searchParams }: Pick<PageProps<"/search">, "searchParams">) {
+  const articles = await findJournalArticles(getParam(await searchParams, "q") ?? "");
+  if (!articles.length) return null;
+  return (
+    <section className="grid gap-3">
+      <h2 className="font-serif text-3xl">Journal</h2>
+      <ul>
+        {articles.map((item) => (
+          <li key={item.href}>
+            <Link href={item.href} className="underline">
+              {item.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }

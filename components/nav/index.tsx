@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
+import { WishlistLink } from "@/components/wishlist/heart";
 import { getFeaturedCollections } from "@/lib/collections";
 import { getCollectionsListing } from "@/lib/collections/server";
 import { shopConfig } from "@/lib/config";
@@ -34,13 +35,14 @@ export async function Nav() {
       title: "Collections",
       url: "/collections",
     },
+    { id: "nav-journal", items: [], title: "Journal", url: "/blogs/news" },
     { id: "nav-support", items: [], title: "Order Help", url: "/support" },
     { id: "nav-orders", items: [], title: "My Orders", url: shopConfig.support.customerAccountUrl },
   ];
 
   return (
     <>
-      <div className="bg-primary text-brand-champagne">
+      <div className="border-b border-primary/30 bg-background text-foreground">
         <Container>
           <div className="flex min-h-8 items-center justify-center gap-2 py-1.5 text-center text-xs tracking-[0.04em]">
             <span>Complimentary US standard shipping on orders $50+</span>
@@ -55,33 +57,36 @@ export async function Nav() {
         className="sticky top-0 z-30 w-full border-b border-border/70 bg-background/92 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md transition-shadow duration-250"
         id="nav-outer"
       >
-        <Container className="grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 md:flex md:gap-7">
-          <div className="flex items-center md:hidden">
-            <MobileMenu items={items} />
+        <Container className="grid h-14 max-sm:px-3 grid-cols-[auto_minmax(0,1fr)_auto] lg:h-16 items-center gap-2 lg:flex lg:gap-6">
+          <div className="flex items-center lg:hidden">
+            <MobileMenu
+              items={[
+                ...items,
+                { id: "nav-wishlist", items: [], title: "Wishlist", url: "/wishlist" },
+              ]}
+            />
           </div>
 
-          <Link
-            className="flex shrink-0 items-center justify-center gap-2.5 md:justify-start"
-            href="/"
-          >
-            <BrandMark className="size-7" />
-            <span className="font-serif text-xl font-medium tracking-[0.14em] uppercase text-foreground">
+          <Link className="flex shrink-0 items-center justify-start gap-2.5" href="/">
+            <BrandMark className="hidden size-7 sm:block" />
+            <span className="font-serif text-[clamp(1.15rem,5vw,1.65rem)] font-medium tracking-[0.08em] uppercase text-foreground">
               {shopConfig.site.name}
             </span>
           </Link>
 
           <QuickLinks items={items} />
 
-          <div className="flex items-center justify-end gap-1 md:ml-auto md:gap-4">
+          <div className="flex items-center justify-end gap-1 sm:gap-2 lg:ml-auto">
             {shopConfig.search.isEnabled && (
               <PredictiveSearchProvider
                 debounceInMs={300}
                 limit={4}
-                types={["PRODUCT", "COLLECTION", "QUERY"]}
+                types={["PRODUCT", "COLLECTION", "ARTICLE", "QUERY"]}
               >
                 <SearchModal />
               </PredictiveSearchProvider>
             )}
+            <WishlistLink />
             {shopConfig.auth.isEnabled && (
               <Suspense fallback={<NavAccountFallback />}>
                 <NavAccount />

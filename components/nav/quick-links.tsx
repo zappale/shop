@@ -10,7 +10,7 @@ const MAX_COLUMNS = 5;
 
 export function QuickLinks({ items }: { items: MenuItem[] }) {
   return (
-    <ul className="hidden md:flex items-center gap-6">
+    <ul className="hidden lg:flex items-center gap-3 lg:gap-6 whitespace-nowrap">
       {items.map((item) => (
         <NavItem key={item.id} item={item} />
       ))}
@@ -19,7 +19,7 @@ export function QuickLinks({ items }: { items: MenuItem[] }) {
 }
 
 const TRIGGER_CLASS =
-  "relative flex items-center gap-1 text-sm font-medium text-foreground/85 transition-colors hover:text-primary after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100";
+  "relative flex items-center gap-1 text-sm font-medium text-foreground/85 transition-colors hover:text-foreground after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100";
 
 function NavItem({ item }: { item: MenuItem }) {
   if (item.items.length === 0) {
@@ -63,7 +63,7 @@ function NavItem({ item }: { item: MenuItem }) {
                   {column.url ? (
                     <MenuLink
                       url={column.url}
-                      className="mb-3 block text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                      className="mb-3 block text-sm font-semibold text-foreground transition-colors hover:text-foreground"
                     >
                       {column.title}
                     </MenuLink>
@@ -76,7 +76,7 @@ function NavItem({ item }: { item: MenuItem }) {
                         <li key={leaf.id}>
                           <MenuLink
                             url={leaf.url}
-                            className="block text-sm text-muted-foreground transition-colors hover:text-primary"
+                            className="block text-sm text-muted-foreground transition-colors hover:text-foreground"
                           >
                             {leaf.title}
                           </MenuLink>
@@ -94,7 +94,7 @@ function NavItem({ item }: { item: MenuItem }) {
                   <li key={child.id}>
                     <MenuLink
                       url={child.url}
-                      className="font-serif text-lg text-foreground transition-colors hover:text-primary"
+                      className="font-serif text-lg text-foreground transition-colors hover:text-foreground"
                     >
                       {child.title}
                     </MenuLink>
@@ -104,7 +104,7 @@ function NavItem({ item }: { item: MenuItem }) {
               {item.url ? (
                 <MenuLink
                   url={item.url}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.08em] uppercase text-primary transition-opacity hover:opacity-75"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.08em] uppercase text-foreground transition-opacity hover:opacity-75"
                 >
                   <span>View all collections</span>
                   <ArrowRightIcon className="size-3.5" aria-hidden="true" />

@@ -1,22 +1,16 @@
 "use client";
 
 import {
-  type CollectionState,
   filterEquals,
   getFilterRemovalUrl,
   isFilterInputActive,
   serializeCollectionParams,
 } from "@shopify/hydrogen";
 import { useCollection, useCollectionActions } from "@shopify/hydrogen/react";
-import { CheckIcon, LoaderCircleIcon, XIcon } from "lucide-react";
-import {
-  type KeyboardEvent,
-  type MouseEventHandler,
-  type ReactElement,
-  type ReactNode,
-  useState,
-} from "react";
+import { XIcon } from "lucide-react";
+import { createContext, useContext, type ReactElement, type ReactNode, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/components/ui/link";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -33,18 +27,25 @@ interface FilterSheetProps {
   trigger: ReactElement;
 }
 
+const CloseFilters = createContext(() => {});
+
 export function FilterSheet({ children, label, trigger }: FilterSheetProps) {
+  const [open, setOpen] = useState(false);
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={trigger} />
       <SheetContent
         side="left"
-        className="gap-0 overflow-y-auto bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="gap-0 overflow-hidden bg-card px-5 max-sm:w-[min(100%,24rem)]"
       >
         <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border/70 pr-10">
           <SheetTitle className="font-serif text-2xl font-normal">{label}</SheetTitle>
         </div>
-        <div className="pt-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pt-5">
+          {open && (
+            <CloseFilters.Provider value={() => setOpen(false)}>{children}</CloseFilters.Provider>
+          )}
+        </div>
       </SheetContent>
     </Sheet>
   );
@@ -90,11 +91,20 @@ export function ActiveFilterBar({ filters, priceRange }: CollectionFilterSidebar
       <button
         type="button"
         onClick={() => actions.setFilters([])}
-        className="cursor-pointer px-2 py-1 text-xs font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-primary"
+        className="cursor-pointer px-2 py-1 text-xs font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
       >
         Clear all
       </button>
     </div>
+  );
+}
+
+export function ResetFilters() {
+  const { setFilters } = useCollectionActions();
+  return (
+    <Button onClick={() => setFilters([])} variant="outline">
+      Reset filters
+    </Button>
   );
 }
 
@@ -106,168 +116,178 @@ interface CollectionFilterSidebarProps {
 export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilterSidebarProps) {
   const state = useCollection();
   const actions = useCollectionActions();
-  const priceFilter = state.filters.find((filter) => filter.price)?.price;
-  const priceMin = priceFilter?.min ?? null;
-  const priceMax = priceFilter?.max ?? null;
-  const priceKey = `${priceMin ?? ""}:${priceMax ?? ""}`;
-  const [priceInputs, setPriceInputs] = useState({
-    key: priceKey,
-    max: priceMax?.toString() ?? "",
-    min: priceMin?.toString() ?? "",
-  });
-  // Applied price changed (URL/back-forward), so discard unsubmitted input.
-  if (priceInputs.key !== priceKey) {
-    setPriceInputs({
-      key: priceKey,
-      max: priceMax?.toString() ?? "",
-      min: priceMin?.toString() ?? "",
-    });
+  const close = useContext(CloseFilters);
+  const [draft, setDraft] = useState(state.filters);
+  const initial = state.filters.find((filter) => filter.price)?.price;
+  const [min, setMin] = useState(initial?.min?.toString() ?? "");
+  const [max, setMax] = useState(initial?.max?.toString() ?? "");
+  const [error, setError] = useState("");
+  const currency = priceRange?.currencyCode ? formatCurrencySymbol(priceRange.currencyCode) : "$";
+  function toggle(raw: string) {
+    const filter = parseFilterInput(raw);
+    if (!filter) return;
+    setDraft((previous) =>
+      previous.some((item) => filterEquals(item, filter))
+        ? previous.filter((item) => !filterEquals(item, filter))
+        : [...previous, filter],
+    );
   }
-  const minInput = priceInputs.key === priceKey ? priceInputs.min : (priceMin?.toString() ?? "");
-  const maxInput = priceInputs.key === priceKey ? priceInputs.max : (priceMax?.toString() ?? "");
-  const currentParams = serializeCollectionParams(state);
-  const isPending = state.status === "loading";
-  const activeBadges = getActiveFilterBadges(filters, state.filters);
-  const applyPrice = (min: number | null, max: number | null) => {
-    const next = state.filters.filter((filter) => !filter.price);
-    if (min !== null || max !== null) {
-      next.push({
-        price: {
-          ...(max !== null ? { max } : {}),
-          ...(min !== null ? { min } : {}),
-        },
-      });
-    }
-    actions.setFilters(next);
-  };
+  const presets = [
+    ["Under $25", "", "25"],
+    ["$25–$50", "25", "50"],
+    ["$50–$100", "50", "100"],
+    ["$100+", "100", ""],
+  ];
   return (
-    <div className="flex flex-col gap-6">
-      {activeBadges.length > 0 || priceFilter ? (
-        <div className="grid gap-2.5 border-b border-border/60 pb-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium tracking-[0.08em] uppercase text-muted-foreground">
-              Active filters
-            </span>
-            <button
-              type="button"
-              onClick={() => actions.setFilters([])}
-              className="cursor-pointer text-xs font-medium text-primary underline underline-offset-4 hover:opacity-80"
-            >
-              Clear all
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {activeBadges.map((badge) => {
-              const filter = parseFilterInput(
-                findFilterInput(filters, badge.paramKey, badge.value) ?? "",
-              );
-              return (
-                <FilterBadge
-                  key={`${badge.paramKey}-${badge.value}`}
-                  href={filter ? getFilterRemovalUrl(currentParams, filter) : undefined}
-                  label={badge.label}
-                  onRemove={() => filter && actions.toggleFilter(filter)}
-                />
-              );
-            })}
-            {priceFilter ? (
-              <FilterBadge
-                href={getFilterRemovalUrl(currentParams, { price: priceFilter })}
-                label={formatPriceRangeLabel(priceMin, priceMax, priceRange?.currencyCode)}
-                onRemove={() => applyPrice(null, null)}
+    <form
+      className="flex flex-col gap-6"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const inputs = Array.from(
+          event.currentTarget.querySelectorAll<HTMLInputElement>("input[type=number]"),
+        );
+        if (
+          inputs.some((input) => !input.validity.valid) ||
+          [min, max].some((n) => n !== "" && (!Number.isFinite(Number(n)) || Number(n) < 0))
+        ) {
+          setError("Enter a valid amount of $0 or more");
+          return;
+        }
+        if (min && max && Number(min) > Number(max)) {
+          setError("Min cannot be higher than Max");
+          return;
+        }
+        const next = draft.filter((item) => !item.price);
+        if (min || max)
+          next.push({
+            price: { ...(min ? { min: Number(min) } : {}), ...(max ? { max: Number(max) } : {}) },
+          });
+        actions.setFilters(next);
+        close();
+      }}
+    >
+      <FilterSection title="Price">
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["Min", min, setMin],
+              ["Max", max, setMax],
+            ] as const
+          ).map(([label, value, set]) => (
+            <label key={label} className="relative min-w-0">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground"
+              >
+                {currency}
+              </span>
+              <Input
+                className="h-12 rounded-full bg-card pl-7"
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "price-filter-error" : undefined}
+                type="number"
+                step="0.01"
+                min="0"
+                aria-label={label === "Min" ? "Minimum price" : "Maximum price"}
+                placeholder={label}
+                value={value}
+                onChange={(e) => {
+                  set(e.currentTarget.value);
+                  setError("");
+                }}
               />
-            ) : null}
-          </div>
+            </label>
+          ))}
         </div>
-      ) : null}
-
-      {priceRange ? (
-        <FilterSection title="Price">
-          <div className="flex items-center gap-2">
-            <PriceInput
-              currencyCode={priceRange.currencyCode}
-              label="Minimum price"
-              onChange={(min) => setPriceInputs((prev) => ({ ...prev, min }))}
-              placeholder="From"
-              value={minInput}
-            />
-            <span className="text-muted-foreground">–</span>
-            <PriceInput
-              currencyCode={priceRange.currencyCode}
-              label="Maximum price"
-              onChange={(max) => setPriceInputs((prev) => ({ ...prev, max }))}
-              placeholder="To"
-              value={maxInput}
-            />
+        {error && (
+          <p id="price-filter-error" role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {presets.map(([label, from, to]) => (
             <button
-              aria-label="Apply price"
-              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
-              onClick={() => applyPrice(parsePriceValue(minInput), parsePriceValue(maxInput))}
+              key={label}
               type="button"
+              aria-pressed={from === min && to === max}
+              className="rounded-full border px-3 py-2 text-sm aria-pressed:border-primary aria-pressed:bg-primary/15"
+              onClick={() => {
+                setMin(from);
+                setMax(to);
+                setError("");
+              }}
             >
-              <CheckIcon className="size-4" />
+              {label}
             </button>
-          </div>
-        </FilterSection>
-      ) : null}
-
-      {filters.map((filter) =>
-        filter.values.length === 0 ? null : (
+          ))}
+        </div>
+      </FilterSection>
+      {filters
+        .filter((filter) => filter.values.length)
+        .map((filter) => (
           <FilterSection key={filter.id} title={filter.label}>
-            {filter.presentation === "swatch" ? (
-              <div className="flex flex-wrap gap-2.5">
-                {filter.values.map((value) => {
-                  const isSelected = isFilterInputActive(state.filters, value.input);
+            <div
+              className={filter.presentation === "swatch" ? "flex flex-wrap gap-2" : "grid gap-2"}
+            >
+              {filter.values.map((value) => {
+                const checked = isFilterInputActive(draft, value.input);
+                const label =
+                  value.count === undefined ? value.label : `${value.label} (${value.count})`;
+                if (filter.presentation === "swatch")
                   return (
-                    <Link
+                    <button
                       key={value.id}
-                      aria-label={`Filter by ${filter.label}: ${value.label}`}
-                      aria-pressed={isSelected}
-                      className="block cursor-pointer"
-                      href={buildToggleHref(state, value.input)}
-                      onKeyDown={pressOnSpace}
-                      role="button"
-                      scroll={false}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        actions.toggleFilterInput(value.input);
-                      }}
+                      type="button"
+                      aria-label={label}
+                      aria-pressed={checked}
+                      onClick={() => toggle(value.input)}
                     >
                       <Swatch
                         color={value.swatch?.color}
                         image={value.swatch?.image}
                         label={value.label}
-                        selected={isSelected}
+                        selected={checked}
                       />
-                    </Link>
+                    </button>
                   );
-                })}
-              </div>
-            ) : (
-              <div className="flex flex-col gap-1">
-                {filter.values.map((value) => {
-                  const isSelected = isFilterInputActive(state.filters, value.input);
-                  return (
-                    <FilterOption
-                      key={value.id}
-                      count={value.count}
-                      href={buildToggleHref(state, value.input)}
-                      label={value.label}
-                      pending={isPending && isSelected}
-                      selected={isSelected}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        actions.toggleFilterInput(value.input);
-                      }}
+                return (
+                  <label
+                    key={value.id}
+                    className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"
+                  >
+                    <input
+                      className="size-4 accent-primary"
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggle(value.input)}
                     />
-                  );
-                })}
-              </div>
-            )}
+                    {label}
+                  </label>
+                );
+              })}
+            </div>
           </FilterSection>
-        ),
-      )}
-    </div>
+        ))}
+      <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 border-t border-border bg-card pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <Button type="submit" size="lg">
+          Apply filters
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="lg"
+          onClick={() => {
+            setMin("");
+            setMax("");
+            setDraft([]);
+            setError("");
+          }}
+        >
+          Clear
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -295,7 +315,7 @@ interface FilterBadgeProps {
 
 function FilterBadge({ href, label, onRemove }: FilterBadgeProps) {
   const className =
-    "inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/15";
+    "inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-primary/15";
   const content = (
     <>
       {label}
@@ -326,93 +346,6 @@ function FilterBadge({ href, label, onRemove }: FilterBadgeProps) {
   );
 }
 
-interface FilterOptionProps {
-  count?: number;
-  href: string;
-  label: string;
-  onClick: MouseEventHandler<HTMLAnchorElement>;
-  pending: boolean;
-  selected: boolean;
-}
-
-function FilterOption({ count, href, label, onClick, pending, selected }: FilterOptionProps) {
-  return (
-    <Link
-      aria-pressed={selected}
-      href={href}
-      onKeyDown={pressOnSpace}
-      role="button"
-      data-selected={selected}
-      className="flex min-h-10 items-center justify-between rounded-lg px-2 text-left text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[selected=true]:bg-accent/70 data-[selected=true]:font-medium data-[selected=true]:text-primary"
-      onClick={onClick}
-    >
-      <span>
-        {label}
-        {count !== undefined && <span className="text-muted-foreground"> ({count})</span>}
-      </span>
-      {pending || selected ? (
-        <span className="flex size-3.5 shrink-0 items-center justify-center overflow-hidden">
-          {pending ? (
-            <LoaderCircleIcon className="size-3.5 animate-spin text-primary" />
-          ) : (
-            <CheckIcon className="size-3.5 text-primary" />
-          )}
-        </span>
-      ) : null}
-    </Link>
-  );
-}
-
-interface PriceInputProps {
-  currencyCode?: string;
-  label: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-  value: string;
-}
-
-function PriceInput({ currencyCode, label, onChange, placeholder, value }: PriceInputProps) {
-  return (
-    <div className="flex h-10 flex-1 items-center rounded-lg border border-border bg-card px-2.5 focus-within:border-primary/50">
-      <span className="text-base text-muted-foreground md:text-sm">
-        {currencyCode ? formatCurrencySymbol(currencyCode) : null}
-      </span>
-      <Input
-        aria-label={label}
-        type="number"
-        step="0.01"
-        min="0"
-        placeholder={placeholder}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-auto border-0 bg-transparent px-1 shadow-none outline-none focus-visible:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-      />
-    </div>
-  );
-}
-
-// Filter links toggle in place, so they take the button role that `aria-pressed` needs, and buttons answer Space.
-function pressOnSpace(event: KeyboardEvent<HTMLAnchorElement>) {
-  if (event.key !== " ") return;
-  event.preventDefault();
-  event.currentTarget.click();
-}
-
-function buildToggleHref(
-  state: Pick<CollectionState, "filters" | "reverse" | "sortKey">,
-  input: string,
-): string {
-  const filter = parseFilterInput(input);
-  if (!filter) return "?";
-  const params = serializeCollectionParams(state);
-  if (state.filters.some((current) => filterEquals(current, filter))) {
-    return getFilterRemovalUrl(params, filter);
-  }
-  const next = serializeCollectionParams({ ...state, filters: [...state.filters, filter] });
-  const query = next.toString();
-  return query ? `?${query}` : "?";
-}
-
 function findFilterInput(filters: Filter[], key: string, value: string): string | undefined {
   return filters
     .find((filter) => filter.paramKey === key)
@@ -431,10 +364,4 @@ function formatPriceRangeLabel(
   if (min !== null && max !== null) return `${format(min)} – ${format(max)}`;
   if (min !== null) return `From ${format(min)}`;
   return `Up to ${format(max ?? 0)}`;
-}
-
-function parsePriceValue(value: string): number | null {
-  if (!value) return null;
-  const parsed = Number.parseFloat(value);
-  return Number.isNaN(parsed) || parsed < 0 ? null : parsed;
 }

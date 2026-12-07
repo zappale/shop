@@ -3,8 +3,9 @@
 import type { CartData } from "@shopify/hydrogen";
 import { cn } from "cn";
 import { Loader2, X } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
 
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCart, useCartForm } from "@/lib/cart/client";
@@ -18,6 +19,7 @@ export function DiscountForm({ cart }: DiscountFormProps) {
   const discountErrors = useCart((state) => state.errors.discountCodes);
   const pendingDiscountCodes = useCart((state) => state.pending.discountCodes);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<string | null>(null);
   const errorId = useId();
   const isPending = pendingDiscountCodes.size > 0;
   const error =
@@ -27,6 +29,16 @@ export function DiscountForm({ cart }: DiscountFormProps) {
       ...group.warnings,
     ])[0]?.message ??
     null;
+  const settleDiscount = useEffectEvent(() => {
+    const applied = cart.discountCodes.find((code) => code.code.toUpperCase() === submitted);
+    if (applied?.applicable) toast.success("Discount applied");
+    else setLocalError(error ?? "Code not applied");
+    setSubmitted(null);
+  });
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Synchronize the submitted code with Hydrogen’s settled discount response.
+    if (submitted && !isPending) settleDiscount();
+  }, [submitted, isPending]);
   return (
     <div className="grid gap-2.5">
       <form
@@ -49,27 +61,31 @@ export function DiscountForm({ cart }: DiscountFormProps) {
               setLocalError(existing.applicable ? "Discount already applied" : "Code not applied");
               return;
             }
+            setSubmitted(normalized);
             input.value = normalized;
             setLocalError(null);
           },
         })}
         className="flex gap-2.5"
       >
-        <Input
-          type="text"
-          {...register("discountCode", { defaultValue: "" })}
-          onChange={() => setLocalError(null)}
-          placeholder="Discount code"
-          aria-describedby={error ? errorId : undefined}
-          aria-label="Discount code"
-          aria-invalid={error ? true : undefined}
-          disabled={isPending}
-          autoComplete="off"
-          spellCheck={false}
-          className="flex-1"
-          required
-        />
+        <div className="min-w-0 flex-1">
+          <Input
+            type="text"
+            {...register("discountCode", { defaultValue: "" })}
+            onChange={() => setLocalError(null)}
+            placeholder="Discount code"
+            aria-describedby={error ? errorId : undefined}
+            aria-label="Discount code"
+            aria-invalid={error ? true : undefined}
+            disabled={isPending}
+            autoComplete="off"
+            spellCheck={false}
+            className="h-12 rounded-full bg-card px-4"
+            required
+          />
+        </div>
         <Button
+          size="lg"
           {...register("discount-apply")}
           type="submit"
           disabled={isPending}

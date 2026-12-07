@@ -2,6 +2,7 @@ import { ChevronDownIcon, SlidersHorizontalIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ProductsGridSkeleton } from "@/components/product/products-grid";
+import { Button } from "@/components/ui/button";
 import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { SortValue } from "@/lib/collections/types";
 
@@ -29,14 +30,16 @@ export function BrowseToolbar({
           <FilterSheet
             label="Filters"
             trigger={
-              <button
+              <Button
+                size="lg"
+                variant="outline"
                 type="button"
-                className="inline-flex h-10 max-md:min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
               >
-                <SlidersHorizontalIcon className="size-4 text-primary" />
+                <SlidersHorizontalIcon className="size-4 text-foreground" />
                 <span>Filters</span>
                 <CollectionActiveFilterCountBadge />
-              </button>
+              </Button>
             }
           >
             {filters}
@@ -61,15 +64,15 @@ export function BrowseFallback({ resultCount }: BrowseFallbackProps) {
         filterSheet={
           <button
             type="button"
-            className="inline-flex h-10 max-md:min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground"
+            className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground"
           >
-            <SlidersHorizontalIcon className="size-4 text-primary" />
+            <SlidersHorizontalIcon className="size-4 text-foreground" />
             <span>Filters</span>
           </button>
         }
         resultCount={resultCount}
         sortSelect={
-          <div className="flex h-10 max-md:min-h-11 w-fit items-center justify-between gap-2 rounded-full border border-border bg-card px-4 text-sm whitespace-nowrap">
+          <div className="flex h-12 w-fit items-center justify-between gap-2 rounded-full border border-border bg-card px-4 text-sm whitespace-nowrap">
             <span>Sort</span>
             <ChevronDownIcon className="size-4 text-muted-foreground opacity-60" />
           </div>
@@ -91,9 +94,9 @@ interface ToolbarLayoutProps {
 
 function ToolbarLayout({ filterSheet, resultCount, sortSelect }: ToolbarLayoutProps) {
   return (
-    <div className="flex flex-wrap items-center gap-3 border-y border-border/70 py-3">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-2 border-y sm:flex sm:items-center sm:gap-3 border-border/70 py-3">
       {filterSheet}
-      <div className="ml-auto flex items-center gap-4">
+      <div className="flex min-w-0 items-center gap-4 sm:ml-auto">
         {resultCount !== undefined && (
           <div className="hidden items-center text-sm text-muted-foreground sm:flex">
             {resultCount}

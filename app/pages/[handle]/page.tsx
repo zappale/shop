@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { ContactForm } from "@/components/content/contact-form";
+import { Faq } from "@/components/content/faq";
 import { RichTextPage, RichTextPageSkeleton } from "@/components/content/rich-text-page";
+import { ActionLink } from "@/components/ui/action-link";
 import { getPage } from "@/lib/pages/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 import { getShopifySitemapPage } from "@/lib/seo/server";
@@ -56,5 +59,11 @@ async function ShopifyPageContent({ params }: Pick<PageProps<"/pages/[handle]">,
     handle,
   });
   if (!page) notFound();
-  return <RichTextPage body={page.body} title={page.title} />;
+  if (handle === "faq") return <Faq body={page.body} title={page.title} />;
+  return (
+    <RichTextPage body={page.body} title={page.title}>
+      {handle === "contact" && <ContactForm />}
+      {handle === "about" && <ActionLink href="/collections/all">Shop All Jewelry</ActionLink>}
+    </RichTextPage>
+  );
 }

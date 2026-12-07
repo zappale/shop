@@ -13,7 +13,16 @@ export async function getBlog(params: {
   cacheLife("max");
   cacheTag("articles", "blogs", `blog-${params.handle}`);
 
-  return fetchBlog(params);
+  const blog = await fetchBlog(params);
+  // The Journal route remains available before its first Shopify publication.
+  if (!blog && params.handle === "news")
+    return {
+      handle: "news",
+      title: "Journal",
+      articles: [],
+      seo: { title: "Journal", description: "Jewelry stories and care guides from Zappale." },
+    };
+  return blog;
 }
 
 export async function getBlogArticle(params: {

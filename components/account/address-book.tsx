@@ -3,6 +3,14 @@
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useState, useTransition } from "react";
 
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -228,29 +236,27 @@ function DeleteDialog({
     });
   };
   return (
-    <Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+    <GlassDialog alert open={target !== null} onOpenChange={(open) => !open && onClose()}>
+      <GlassDialogContent>
         <DialogHeader>
-          <DialogTitle>Delete address?</DialogTitle>
-          <DialogDescription>
+          <GlassDialogTitle>Delete address?</GlassDialogTitle>
+          <GlassDialogDescription>
             This address will be permanently removed from your account.
-          </DialogDescription>
+          </GlassDialogDescription>
         </DialogHeader>
         {error ? (
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         ) : null}
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isPending}>
-            Cancel
-          </Button>
+        <GlassDialogFooter>
+          <GlassDialogClose disabled={isPending}>Cancel</GlassDialogClose>
           <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
             {isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : "Delete"}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </GlassDialogFooter>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }
 

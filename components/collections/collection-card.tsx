@@ -27,12 +27,13 @@ export function CollectionCard({
     >
       <div
         data-slot="collection-card-image"
-        className="relative aspect-square overflow-hidden rounded-xl border border-border/60 bg-card transition-colors duration-300 group-hover:border-primary/30"
+        className="relative aspect-[4/5] overflow-hidden rounded-xl border border-border/60 bg-card transition-colors duration-300 group-hover:border-primary/30"
       >
         {thumbnail ? (
           <Image
             alt={thumbnail.altText || title}
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            sizes="(min-width: 1024px) 25vw, 50vw"
             fill
             src={thumbnail.url}
           />
@@ -43,11 +44,11 @@ export function CollectionCard({
       <div className="grid gap-0.5">
         <h2
           data-slot="collection-card-title"
-          className="line-clamp-1 font-serif text-xl font-medium text-foreground transition-colors group-hover:text-primary sm:text-2xl"
+          className="line-clamp-1 font-serif text-xl font-medium text-foreground transition-colors group-hover:text-foreground sm:text-2xl"
         >
           {title}
         </h2>
-        <span className="inline-flex items-center gap-1 text-xs font-medium tracking-[0.06em] uppercase text-muted-foreground transition-colors group-hover:text-primary">
+        <span className="inline-flex items-center gap-1 text-xs font-medium tracking-[0.06em] uppercase text-muted-foreground transition-colors group-hover:text-foreground">
           <span>Explore</span>
           <ArrowRightIcon
             className="size-3 transition-transform duration-200 group-hover:translate-x-0.5"

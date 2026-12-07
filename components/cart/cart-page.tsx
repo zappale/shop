@@ -3,9 +3,8 @@
 import { HandbagIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
+import { ActionLink } from "@/components/ui/action-link";
 import { Container } from "@/components/ui/container";
-import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { Sections } from "@/components/ui/sections";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,7 +30,7 @@ export function CartPageContent() {
               </p>
             ) : (
               <>
-                <div className="flex size-14 items-center justify-center rounded-full bg-secondary text-primary">
+                <div className="flex size-14 items-center justify-center rounded-full bg-secondary text-foreground">
                   <HandbagIcon className="size-6" strokeWidth={1.5} />
                 </div>
                 <div className="grid gap-1.5">
@@ -43,9 +42,7 @@ export function CartPageContent() {
                     standard shipping on orders $50+.
                   </p>
                 </div>
-                <Button className="mt-2 h-12 px-8" render={<Link href="/collections/all" />}>
-                  Shop All Jewelry
-                </Button>
+                <ActionLink href="/collections/all">Shop All Jewelry</ActionLink>
               </>
             )}
           </div>

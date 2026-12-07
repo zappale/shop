@@ -8,6 +8,7 @@ import {
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { ActionLink } from "@/components/ui/action-link";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
@@ -32,12 +33,12 @@ export default function SupportPage() {
     <Page className="pt-5 md:pt-10">
       <Container>
         <Sections className="gap-10">
-          <header className="grid max-w-2xl gap-4">
+          <header className="grid max-w-3xl gap-4 border-l-2 border-primary pl-5 sm:pl-8">
             <nav
               aria-label="Breadcrumb"
               className="flex items-center gap-1.5 text-xs text-muted-foreground"
             >
-              <Link href="/" className="transition-colors hover:text-primary">
+              <Link href="/" className="transition-colors hover:text-foreground">
                 Home
               </Link>
               <ChevronRightIcon className="size-3.5 opacity-60" aria-hidden="true" />
@@ -45,29 +46,23 @@ export default function SupportPage() {
                 {title}
               </span>
             </nav>
-            <p className="text-xs font-medium tracking-[0.16em] uppercase text-brand-gold">
+            <p className="text-xs font-medium tracking-[0.16em] uppercase text-primary">
               Customer care
             </p>
-            <h1 className="font-serif text-3xl font-normal text-foreground sm:text-4xl md:text-5xl">
+            <h1 className="font-serif text-4xl font-normal leading-none tracking-tight text-foreground sm:text-5xl md:text-6xl">
               {title}
             </h1>
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
               {description}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <a
-                href={shopConfig.support.customerAccountUrl}
-                className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-              >
+              <ActionLink href={shopConfig.support.customerAccountUrl}>
                 <span>Open my orders on Shopify</span>
                 <ExternalLinkIcon className="size-4" aria-hidden="true" />
-              </a>
-              <Link
-                href="/collections/all"
-                className="inline-flex h-12 items-center justify-center rounded-full border border-border bg-card px-6 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
-              >
+              </ActionLink>
+              <ActionLink secondary href="/collections/all">
                 Continue shopping
-              </Link>
+              </ActionLink>
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
               Sign in with the email address used at checkout. Your order and payment details stay
@@ -81,7 +76,7 @@ export default function SupportPage() {
             </h2>
             <div className="grid gap-5 md:grid-cols-3">
               <article className="grid content-start gap-3 rounded-2xl border border-border/70 bg-card p-6">
-                <div className="flex size-10 items-center justify-center rounded-full bg-secondary text-primary">
+                <div className="flex size-10 items-center justify-center rounded-full bg-secondary text-foreground">
                   <PackageSearchIcon className="size-5" strokeWidth={1.75} />
                 </div>
                 <h3 className="text-base font-semibold text-foreground">Track an order</h3>
@@ -91,7 +86,7 @@ export default function SupportPage() {
                 </p>
               </article>
               <article className="grid content-start gap-3 rounded-2xl border border-border/70 bg-card p-6">
-                <div className="flex size-10 items-center justify-center rounded-full bg-secondary text-primary">
+                <div className="flex size-10 items-center justify-center rounded-full bg-secondary text-foreground">
                   <RotateCcwIcon className="size-5" strokeWidth={1.75} />
                 </div>
                 <h3 className="text-base font-semibold text-foreground">Request a return</h3>
@@ -102,7 +97,7 @@ export default function SupportPage() {
                 </p>
               </article>
               <article className="grid content-start gap-3 rounded-2xl border border-border/70 bg-card p-6">
-                <div className="flex size-10 items-center justify-center rounded-full bg-secondary text-primary">
+                <div className="flex size-10 items-center justify-center rounded-full bg-secondary text-foreground">
                   <MessageSquareIcon className="size-5" strokeWidth={1.75} />
                 </div>
                 <h3 className="text-base font-semibold text-foreground">
@@ -119,7 +114,7 @@ export default function SupportPage() {
 
           <section
             aria-labelledby="returns-heading"
-            className="grid gap-6 rounded-2xl border border-border/70 bg-secondary/55 p-6 sm:rounded-3xl md:p-10"
+            className="grid gap-6 rounded-2xl border border-border/70 bg-card p-6 sm:rounded-3xl md:p-10"
           >
             <h2 id="returns-heading" className="font-serif text-2xl font-normal sm:text-3xl">
               How a return works
@@ -147,7 +142,7 @@ export default function SupportPage() {
                   key={heading}
                   className="grid content-start gap-2 rounded-xl border border-border/60 bg-card p-5"
                 >
-                  <span className="font-serif text-2xl text-primary">{step}</span>
+                  <span className="font-serif text-2xl text-foreground">{step}</span>
                   <h3 className="text-sm font-semibold text-foreground">{heading}</h3>
                   <p className="text-sm leading-relaxed text-muted-foreground">{body}</p>
                 </li>
@@ -191,7 +186,7 @@ async function ReturnPolicy() {
       {policy ? (
         <Link
           href={`/policies/${policy.handle}`}
-          className="w-fit text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80"
+          className="w-fit text-sm font-medium text-foreground underline underline-offset-4 hover:opacity-80"
         >
           Read {policy.title}
         </Link>

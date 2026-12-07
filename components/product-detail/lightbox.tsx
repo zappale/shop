@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon, ZoomInIcon } from "lucide-react";
 import { createContext, type ReactNode, useCallback, useContext, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import type { Image as ImageType } from "@/lib/media/types";
 
@@ -29,7 +30,10 @@ export function Lightbox({ label, children }: { label: string; children: ReactNo
           >
             <DialogPrimitive.Title className="sr-only">{`${label} enlarged`}</DialogPrimitive.Title>
 
-            <DialogPrimitive.Close className="pointer-events-auto absolute top-4 right-4 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full bg-background/95 text-foreground shadow-md transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden">
+            <DialogPrimitive.Close
+              render={<Button size="icon" variant="ghost" aria-label="Close enlarged image" />}
+              className="pointer-events-auto absolute top-4 right-4 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full bg-background/95 text-foreground shadow-md transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+            >
               <XIcon className="size-5" />
               <span className="sr-only">Close</span>
             </DialogPrimitive.Close>

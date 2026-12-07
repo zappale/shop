@@ -3,12 +3,13 @@ import { type ReactNode, Suspense } from "react";
 import { ProductCard } from "@/components/product-card/product-card";
 import { QuickBuyProvider } from "@/components/product-card/quick-buy";
 import { ProductsGridSkeleton } from "@/components/product/products-grid";
-import { Link } from "@/components/ui/link";
+import { ActionLink } from "@/components/ui/action-link";
 import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { BrowseResults, BrowseState, SortValue } from "@/lib/collections/types";
 
 import { CollectionBrowseProvider } from "./collection-browse-provider";
 import { CollectionActiveFilters, CollectionFilters } from "./filters";
+import { ResetFilters } from "./filters-client";
 import { InfiniteProductGrid } from "./infinite-product-grid";
 import { BrowseToolbar } from "./toolbar";
 
@@ -70,12 +71,15 @@ function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
             ? `We couldn't find any jewelry matching "${query}". Try adjusting your search or clearing filters.`
             : "No jewelry matches your current selection. Try clearing your filters or browsing all pieces."}
         </p>
-        <Link
-          href="/collections/all"
-          className="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-        >
-          Shop all jewelry
-        </Link>
+        <div className="flex flex-wrap justify-center gap-2">
+          <ResetFilters />
+          <ActionLink href="/collections/all">Shop All Jewelry</ActionLink>
+          {source.type === "search" && (
+            <ActionLink href="/blogs/news" secondary>
+              Journal
+            </ActionLink>
+          )}
+        </div>
       </div>
     );
   }

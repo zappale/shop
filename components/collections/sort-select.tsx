@@ -3,7 +3,6 @@
 import { getSortByValue } from "@shopify/hydrogen";
 import { useCollection, useCollectionActions } from "@shopify/hydrogen/react";
 
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { SORT_VALUES } from "@/lib/collections";
 import type { SortValue } from "@/lib/collections/types";
 
@@ -23,27 +22,19 @@ export function CollectionsSortSelect({ exclude = [] }: { exclude?: SortValue[] 
   const { setSortByValue } = useCollectionActions();
   const options = SORT_VALUES.filter((value) => !exclude.includes(value));
   const currentValue = (sortKey ? getSortByValue(sortKey, reverse) : "manual") as SortValue;
-  const activeLabel =
-    currentValue !== "manual" && SORT_LABELS[currentValue] ? SORT_LABELS[currentValue] : null;
-
   return (
-    <Select
+    <select
+      aria-label="Sort"
+      className="h-12 w-full min-w-0 cursor-pointer truncate rounded-full border border-border bg-card px-3 text-sm font-medium sm:w-52"
       value={currentValue}
-      onValueChange={(value) => setSortByValue(value ?? "manual")}
+      onChange={(event) => setSortByValue(event.currentTarget.value as SortValue)}
       disabled={status === "loading"}
     >
-      <SelectTrigger className="h-10 max-md:min-h-11 rounded-full border-border bg-card px-4 text-sm font-medium shadow-none transition-colors hover:border-primary/40 hover:bg-accent">
-        <span className="max-w-44 truncate sm:max-w-none">
-          {activeLabel ? `Sort: ${activeLabel}` : "Sort"}
-        </span>
-      </SelectTrigger>
-      <SelectContent align="end">
-        {options.map((value) => (
-          <SelectItem key={value} value={value}>
-            {SORT_LABELS[value]}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      {options.map((value) => (
+        <option key={value} value={value}>
+          {SORT_LABELS[value]}
+        </option>
+      ))}
+    </select>
   );
 }
