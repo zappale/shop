@@ -1,5 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 
+import type { SanitizedHtml } from "@/lib/content/types";
+
 const EMBED_DOMAINS = ["vimeo.com", "youtube-nocookie.com", "youtube.com"];
 
 const SHOPIFY_HTML_OPTIONS: sanitizeHtml.IOptions = {
@@ -43,6 +45,6 @@ const SHOPIFY_HTML_OPTIONS: sanitizeHtml.IOptions = {
 };
 
 // Shopify returns rich text exactly as staff and apps wrote it, scripts and event handlers included.
-export function sanitizeShopifyHtml(html: string): string {
-  return sanitizeHtml(html, SHOPIFY_HTML_OPTIONS);
+export function sanitizeShopifyHtml(html: string): SanitizedHtml {
+  return sanitizeHtml(html, SHOPIFY_HTML_OPTIONS) as SanitizedHtml;
 }

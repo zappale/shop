@@ -15,7 +15,12 @@
   ],
   "plugins": ["typescript", "react", "nextjs"],
   "rules": {
-    "no-underscore-dangle": ["warn", { "allow": ["__typename"] }],
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["__typename"]
+      }
+    ],
     "no-unused-vars": "off",
     "react/no-danger": "error",
     "react/react-in-jsx-scope": "off"
@@ -27,5 +32,14 @@
         "Image": "img"
       }
     }
-  }
+  },
+  "jsPlugins": ["./scripts/storefront-rules.mjs"],
+  "overrides": [
+    {
+      "files": ["{agent,app,components,lib}/**/*.{ts,tsx,js,jsx}", "*.ts"],
+      "rules": {
+        "storefront/contracts": "error"
+      }
+    }
+  ]
 }

@@ -16,7 +16,7 @@ export function QuickShopLayout({ children, image, title }: QuickShopLayoutProps
     <div className="grid min-h-0 max-h-[calc(100dvh-2.5rem-2px)] grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] bg-card sm:aspect-[2/1] sm:grid-cols-2 sm:grid-rows-[auto_minmax(0,1fr)]">
       <div className="relative ms-4 mt-4 size-16 overflow-hidden rounded-lg border border-border/60 bg-secondary/40 sm:row-span-2 sm:m-0 sm:aspect-square sm:size-full sm:rounded-none sm:border-0 sm:border-r">
         {image ? (
-          <Image alt={title} className="object-cover" fill sizes="100vw" src={image} />
+          <Image alt={title} className="object-cover" fill src={image} />
         ) : (
           <ImagePlaceholder className="size-full" />
         )}

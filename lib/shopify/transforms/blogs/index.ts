@@ -1,12 +1,17 @@
 import type { BlogArticle } from "@/lib/blog/types";
+import type { SanitizedHtml } from "@/lib/content/types";
 import type { ShopifyArticle, ShopifyBlog } from "@/lib/shopify/transforms/blogs/types";
 
-export function transformArticle(article: ShopifyArticle, blog: ShopifyBlog): BlogArticle {
+export function transformArticle(
+  article: ShopifyArticle,
+  blog: ShopifyBlog,
+  body?: SanitizedHtml,
+): BlogArticle {
   return {
     author: article.authorV2?.name,
     blogHandle: blog.handle,
     blogTitle: blog.title,
-    body: article.contentHtml,
+    body,
     excerpt: article.excerpt ?? article.content,
     handle: article.handle,
     image: article.image

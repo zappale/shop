@@ -11,7 +11,7 @@ import {
   updateCustomerAddress,
   updateCustomerProfile,
 } from "@/lib/shopify/operations/customer/server";
-import { type CustomerUserError } from "@/lib/shopify/operations/customer/types";
+import type { CustomerUserError } from "@/lib/shopify/operations/customer/types";
 
 import type { AccountActionResult } from "./types";
 

@@ -1,5 +1,6 @@
+import type { SanitizedHtml } from "@/lib/content/types";
 export interface ShopPolicy {
-  body: string;
+  body: SanitizedHtml;
   handle: string;
   title: string;
 }

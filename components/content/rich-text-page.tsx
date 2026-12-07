@@ -2,9 +2,10 @@ import { Container } from "@/components/ui/container";
 import { Page } from "@/components/ui/page";
 import { Prose } from "@/components/ui/prose";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { SanitizedHtml } from "@/lib/content/types";
 
 interface RichTextPageProps {
-  body: string;
+  body: SanitizedHtml;
   title: string;
 }
 

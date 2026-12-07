@@ -91,6 +91,9 @@ export async function fetchBlogArticle({
   const blog = response.data.blog;
   if (!blog?.articleByHandle) return undefined;
 
-  const article = transformArticle(blog.articleByHandle, blog);
-  return { ...article, body: article.body && sanitizeShopifyHtml(article.body) };
+  return transformArticle(
+    blog.articleByHandle,
+    blog,
+    sanitizeShopifyHtml(blog.articleByHandle.contentHtml),
+  );
 }

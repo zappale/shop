@@ -315,13 +315,7 @@ function AgentVariantPicker({ isLatest, product }: AgentVariantPickerProps) {
             className="relative size-11 shrink-0 overflow-hidden rounded-md"
           >
             {product.image ? (
-              <Image
-                alt={product.title}
-                className="object-cover"
-                fill
-                sizes="100vw"
-                src={product.image}
-              />
+              <Image alt={product.title} className="object-cover" fill src={product.image} />
             ) : (
               <ImagePlaceholder className="size-full" />
             )}

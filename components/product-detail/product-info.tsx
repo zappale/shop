@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 
+import type { SanitizedHtml } from "@/lib/content/types";
 import { isColorOption } from "@/lib/product";
 import type { OptionGroupState } from "@/lib/product/types";
 
@@ -64,7 +65,7 @@ function ProductInfoOptions({
 }
 
 interface ProductInfoDescriptionProps extends ComponentProps<"div"> {
-  descriptionHtml: string;
+  descriptionHtml: SanitizedHtml;
 }
 
 function ProductInfoDescription({

@@ -78,7 +78,6 @@ async function FeaturedCollectionsContent({ limit }: { limit: number }) {
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                 fill
                 loading="lazy"
-                sizes="100vw"
                 src={collection.thumbnail.url}
               />
             ) : (

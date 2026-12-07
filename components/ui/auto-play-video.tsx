@@ -83,7 +83,6 @@ export function AutoPlayVideo({
           alt={previewImage.alt}
           fill
           className={cn("object-cover", className)}
-          sizes="100vw"
           fetchPriority={previewImageFetchPriority}
           loading={previewImageLoading}
           draggable={false}

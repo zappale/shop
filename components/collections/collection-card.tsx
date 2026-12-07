@@ -34,7 +34,6 @@ export function CollectionCard({
             alt={thumbnail.altText || title}
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
             fill
-            sizes="100vw"
             src={thumbnail.url}
           />
         ) : (

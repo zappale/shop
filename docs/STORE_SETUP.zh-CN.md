@@ -1,16 +1,8 @@
 # Zappale 开发与上线清单
 
-## 当前结构
-
-- 商品、购物车、价格、库存与结账继续由 Shopify / Hydrogen 管理，未新增独立订单或支付底账。
-- `/support` 是售后帮助入口；导航和页脚提供 Shopify 托管客户账户链接。
-- 客户账户 URL 已从店铺配置核验，集中在 `lib/config/index.ts` 的 `support.customerAccountUrl`。
-- 原有自建客户账户 OAuth 和 Shop Agent 保持关闭。托管账户不需要应用内 OAuth 凭据。
-- 页面使用英文，保持现有 US / EN 市场设置；不会根据语言硬编码币种。
-
 ## 本地启动
 
-项目锁定 Node.js 26、pnpm 12.18.0。使用 `pnpm install --frozen-lockfile`，不要降级依赖或重写锁文件。
+按 `.nvmrc` 和 `package.json` 安装 Node.js 与 pnpm，然后执行 `pnpm install --frozen-lockfile`。
 
 复制 `.env.example` 到 `.env.local`，配置：
 
@@ -24,7 +16,7 @@
 
 ## Netlify 部署
 
-在 Netlify 中导入商城仓库，配置上面三项 Shopify 变量。`package.json` 指定 Node.js 26 和 pnpm 12.18.0；`netlify.toml` 配置了构建命令和 Next.js 插件。
+在 Netlify 中导入商城仓库，配置上面三项 Shopify 变量。`netlify.toml` 配置了构建命令和 Next.js 插件。
 
 先在云端预览用访客会话核对手机端购买、优惠码处理、Shopify 结账以及商品数量、小计和配送费用。
 
@@ -40,15 +32,8 @@
 6. 验证商品选择、购物车增减/删除和 Shopify Checkout 跳转；不要为验证创建真实付款或退款。
 7. 上线时配置正式前台 URL、域名、缓存失效和 Shopify Webhook；本次没有部署或修改 DNS。
 
-## 后续 Codex 开发边界
-
-优先完成真实商品接入和浏览器验证，再按需求做视觉设计。自建售后工单属于第二阶段：买家鉴权、本人订单访问、退货申请、服务端审核及同步都需要独立验收。当前没有实现自动退款、自动换货，也没有发送客户通知。
-
-保留根目录 `resume/` 等无关文件。不提交 `.env.local` 或令牌。
-
 ## Verification and remaining work
 
-- Dependencies match the lockfile. Typecheck, scoped lint and production build pass (63 pages). Full-project lint is blocked by unrelated resume/portfolio/node_modules, which is preserved.
 - Browser verified: homepage (8 products), default catalog (20), images, support page, product details, cart add/remove, hosted Shopify account login entry, and Go to Checkout reaching the Shopify-hosted zappale.com checkout with the correct $29.99 product.
 - Product results and facets explicitly use unavailableProducts: LAST, preserving Shopify's unavailable-last ordering. Exact-query API comparisons and browser regression checks were run; no new test files or dependencies were added.
 - The production storefront serves Shopify images directly from Shopify CDN with the responsive `next/image` widths of 1320 and 1920 pixels. A local production build returned WebP for all 20 catalog images. The product gallery preloads its primary image.
@@ -63,8 +48,3 @@
 - Guest checkout reads only the hosted checkout URL and total quantity on a fresh lookup. The Shopify response for the same two-item cart was 430 bytes, down from 1,773 bytes before compression. The local production build passed both items and the $79.98 subtotal to hosted checkout. Empty carts, missing cart cookies, and stale cart cookies returned to the cart page.
 - The cart accepts and removes discount codes with storefront scripts blocked. In the mobile browser, checkout waited for a pending code change, stayed in the cart when Shopify rejected the code, and opened Shopify checkout after the code was removed. A delayed quantity increase still reached checkout with two items and a $79.98 subtotal. The shop had no active discount code to test an applied discount.
 - Remaining: real return policy and self-service return rules, authenticated customer order/return acceptance, production deployment/domain and cache webhook setup. This is not a full launch acceptance.
-- If the normal pnpm shim fails, invoke its installed JS launcher with the installed Node 24 executable:
-
-```sh
-/Users/jericho/.nvm/versions/node/v24.13.1/bin/node "$HOME/Library/pnpm/.tools/pnpm/12.18.0/node_modules/pnpm/bin/pnpm.mjs" dev
-```
