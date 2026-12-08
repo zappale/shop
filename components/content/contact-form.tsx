@@ -6,6 +6,7 @@ import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { shopConfig } from "@/lib/config";
 
 export function ContactForm() {
   const [sending, setSending] = useState(false);
@@ -54,7 +55,7 @@ export function ContactForm() {
           form.reset();
           toast.success("Message sent");
         } catch {
-          setError("Couldn't send your message. Try again or email support@zappale.com.");
+          setError(`Couldn't send your message. Try again or email ${shopConfig.support.email}.`);
         } finally {
           setSending(false);
         }

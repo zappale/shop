@@ -67,6 +67,7 @@ export interface ShopConfig {
   };
   support: {
     customerAccountUrl: string;
+    email: string;
   };
   site: {
     description: string;
