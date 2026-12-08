@@ -10,7 +10,7 @@ import type {
 } from "@/lib/collections/types";
 import { shopConfig } from "@/lib/config";
 import type { CommerceLocale } from "@/lib/config/types";
-import { tagProducts } from "@/lib/product/server";
+import { cacheCatalogRead, tagProducts } from "@/lib/product/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 import { getNumericShopifyId } from "@/lib/shopify/id/server";
 import {
@@ -99,13 +99,12 @@ function recordToSearchParams(
   return params;
 }
 
-// The default view, unfiltered and in its default sort: Search & Discovery edits send no webhook, so they appear once a product or collection webhook refreshes it, and Load more's product dedupe absorbs cursor drift.
+// The default view, unfiltered and in its default sort: Search & Discovery edits send no webhook, so they appear once a product or collection webhook refreshes it, and Load more's product dedupe absorbs cursor drift. Empty results use a short cache so a later publish is not pinned to "no pieces".
 export async function getCollectionResults(params: {
   handle: string;
   locale?: CommerceLocale;
 }): Promise<BrowseResults> {
   "use cache: remote";
-  cacheLife("max");
   cacheTag("collections", `collection-${params.handle}`, "products-index");
 
   const { facets, pageInfo, products } = await fetchCollectionProducts({
@@ -113,6 +112,7 @@ export async function getCollectionResults(params: {
     limit: PRODUCTS_PER_PAGE,
     locale: params.locale,
   });
+  cacheCatalogRead(products.length > 0);
   tagProducts(products);
   return {
     dataSearch: "",
@@ -127,13 +127,13 @@ export async function getAllProductsResults(
   params: { locale?: CommerceLocale } = {},
 ): Promise<BrowseResults> {
   "use cache: remote";
-  cacheLife("max");
   cacheTag("products-index");
 
   const [{ pageInfo, products }, { facets, total }] = await Promise.all([
     fetchSearchIndexProducts({ limit: PRODUCTS_PER_PAGE, locale: params.locale }),
     fetchSearchFacets({ locale: params.locale }),
   ]);
+  cacheCatalogRead(products.length > 0);
   tagProducts(products);
   return { dataSearch: "", facets, pageInfo, products, source: { type: "search" }, total };
 }

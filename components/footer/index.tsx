@@ -97,6 +97,22 @@ export async function Footer() {
                   <ul className="grid gap-2">
                     <li>
                       <Link
+                        href="/pages/contact"
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
+                      >
+                        Contact
+                      </Link>
+                    </li>
+                    <li>
+                      <a
+                        href={`mailto:${shopConfig.support.email}`}
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
+                      >
+                        {shopConfig.support.email}
+                      </a>
+                    </li>
+                    <li>
+                      <Link
                         href="/support"
                         className="text-sm text-foreground/80 transition-colors hover:text-foreground"
                       >

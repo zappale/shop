@@ -34,12 +34,10 @@ export async function POST(request: Request) {
   const tagsInvalidated: string[] = [];
 
   if (topic.startsWith("products/")) {
-    // Product tags cascade through every surface without purging the full catalog.
-    const productTags: string[] = [];
-
-    if (topic === "products/create" || topic === "products/delete") {
-      productTags.push("products-index");
-    }
+    // Listings, search, and the product sitemap share products-index. An empty catalog
+    // has no per-product tags, so a later publish (products/update) has to refresh it
+    // or those caches stay empty.
+    const productTags = ["products-index"];
 
     try {
       const payload = JSON.parse(body);
@@ -56,7 +54,9 @@ export async function POST(request: Request) {
         productTags.push(`product-${payload.id}`);
       }
     } catch {
-      console.error("[Shopify Webhook] Could not parse products payload; no tags invalidated");
+      console.error(
+        "[Shopify Webhook] Could not parse products payload; refreshed products-index only",
+      );
     }
 
     for (const tag of productTags) {

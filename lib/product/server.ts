@@ -12,6 +12,17 @@ import {
 import type { SearchIndexProductsParams } from "@/lib/shopify/operations/products/types";
 
 // Only valid inside a cache directive scope.
+// Empty and missing reads have no per-product tags, so the long profile would keep
+// collections, search, the sitemap, and product 404s stuck after a product is published.
+export function cacheCatalogRead(populated: boolean): void {
+  if (populated) {
+    cacheLife("max");
+    return;
+  }
+  cacheLife({ expire: 60, revalidate: 30, stale: 0 });
+}
+
+// Only valid inside a cache directive scope.
 export function tagProducts(products: Array<{ id: string }>): void {
   for (const product of products) {
     const numericId = getNumericShopifyId(product.id);
@@ -24,10 +35,10 @@ export async function getProduct(params: {
   locale?: CommerceLocale;
 }): Promise<ProductDetails | undefined> {
   "use cache: remote";
-  cacheLife("max");
   cacheTag("products", `product-${params.handle}`);
 
   const product = await fetchProduct(params);
+  cacheCatalogRead(Boolean(product));
   if (product) tagProducts([product]);
   return product;
 }
@@ -37,10 +48,10 @@ export async function getSearchIndexProducts(
   params: SearchIndexProductsParams,
 ): Promise<ProductPage> {
   "use cache: remote";
-  cacheLife("max");
   cacheTag("products", "products-index");
 
   const result = await fetchSearchIndexProducts(params);
+  cacheCatalogRead(result.products.length > 0);
   tagProducts(result.products);
   return result;
 }

@@ -53,6 +53,7 @@ export const shopConfig = {
   },
   support: {
     customerAccountUrl: "https://shopify.com/81293934814/account",
+    email: "support@zappale.com",
   },
   site: {
     description: "Shop Zappale and manage your orders with Shopify.",

@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 
+import { cacheCatalogRead } from "@/lib/product/server";
 import {
   fetchArticleSitemapPage,
   fetchSitemapPage,
@@ -60,13 +61,14 @@ export async function getShopifySitemapPage(
   page: number,
 ): Promise<{ items: SitemapResource[] }> {
   "use cache: remote";
-  cacheLife("max");
   cacheTag(...sitemapCacheTags(type));
 
   const result =
     type === "ARTICLE"
       ? { items: (await getArticleSitemapPage(page)).items }
       : await fetchSitemapPage(type, page);
+  // Shopify can report a page count while this page's items are still empty.
+  cacheCatalogRead(result.items.length > 0);
   tagSitemapResources(type, result.items);
   return result;
 }

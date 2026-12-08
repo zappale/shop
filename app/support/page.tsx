@@ -55,6 +55,23 @@ export default function SupportPage() {
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
               {description}
             </p>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Email{" "}
+              <a
+                href={`mailto:${shopConfig.support.email}`}
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                {shopConfig.support.email}
+              </a>{" "}
+              or write through the{" "}
+              <Link
+                href="/pages/contact"
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                contact page
+              </Link>
+              .
+            </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <ActionLink href={shopConfig.support.customerAccountUrl}>
                 <span>Open my orders on Shopify</span>

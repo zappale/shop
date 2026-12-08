@@ -36,6 +36,7 @@ export async function Nav() {
       url: "/collections",
     },
     { id: "nav-journal", items: [], title: "Journal", url: "/blogs/news" },
+    { id: "nav-contact", items: [], title: "Contact", url: "/pages/contact" },
     { id: "nav-support", items: [], title: "Order Help", url: "/support" },
     { id: "nav-orders", items: [], title: "My Orders", url: shopConfig.support.customerAccountUrl },
   ];
