@@ -1,9 +1,12 @@
-import { bindings, defineConfig, defineWorker } from "cf/config";
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
 export default defineConfig({
   worker: defineWorker({
     name: "zappale-shop",
-    domains: ["zappale.com", "www.zappale.com"],
+    triggers: [
+      triggers.fetch({ pattern: "zappale.com/*", zone: "zappale.com" }),
+      triggers.fetch({ pattern: "www.zappale.com/*", zone: "zappale.com" }),
+    ],
     workersDev: true,
     entrypoint: "./cloudflare-worker.mjs",
     compatibilityDate: "2026-12-11",

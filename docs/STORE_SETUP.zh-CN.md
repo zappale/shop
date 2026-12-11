@@ -20,7 +20,7 @@
 
 先在云端预览用访客会话核对手机端购买、优惠码处理、Shopify 结账以及商品数量、小计和配送费用。
 
-正式域名和绑定由 `cloudflare.config.ts` 管理。`www.zappale.com` 会保留路径和查询参数跳转到 `zappale.com`。`checkout.zappale.com` 由 Shopify 承接。Worker 使用 KV 缓存和 Images 绑定。
+前台路由和绑定由 `cloudflare.config.ts` 管理。Cloudflare DNS 中根域名及 `www` 的现有 Netlify 记录需启用代理，Worker 才会接收流量。`www.zappale.com` 会保留页面路径和查询参数跳转到 `zappale.com`。`checkout.zappale.com` 由 Shopify 承接。Worker 使用 KV 缓存和 Images 绑定。
 
 联系表单由 `cloudflare-worker.mjs` 转发至 `zappale-shop.netlify.app` 的 Netlify Forms。保留 Netlify 站点和现有的 `contact` 表单以接收客服消息。
 
