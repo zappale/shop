@@ -24,6 +24,10 @@
 
 联系表单由 `cloudflare-worker.mjs` 转发至 `zappale-shop.netlify.app` 的 Netlify Forms。保留 Netlify 站点和现有的 `contact` 表单以接收客服消息。
 
+当前使用手动发布。推送到 GitHub 的 `main` 分支会运行代码检查，发布新版本时另行执行 `pnpm deploy:vinext`。旧 Netlify 站点已暂停自动构建，保留迁移前的版本。
+
+如需回退到该版本，在 Cloudflare DNS 中将根域名和 `www` 两条记录切回「仅 DNS」。根域名的 A 记录保留为 `75.2.60.5`，`www` 的 CNAME 保留为 `zappale-shop.netlify.app`。等待 DNS 缓存更新后，检查首页、商品页和购物车。结账子域名继续使用 Shopify 的 DNS 配置。
+
 ## 商家需要完成的配置（本次未变更）
 
 1. 确认商品已发布到 Headless 渠道，且目标市场、配送区域、币种配置正确。
