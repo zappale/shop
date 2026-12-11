@@ -35,6 +35,10 @@ dist/
 
 # hosting
 .netlify/
+.cloudflare/
+.vinext/
+.wrangler/
+.dev.vars*
 
 # typescript
 *.tsbuildinfo

@@ -3,6 +3,8 @@
     "components/liquid-glass/**",
     "app/globals.css",
     ".next/**",
+    ".cloudflare/**",
+    ".vinext/**",
     "dist/**",
     "build/**",
     ".agents/**",

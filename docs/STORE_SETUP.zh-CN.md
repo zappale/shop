@@ -14,13 +14,15 @@
 
 执行 `pnpm dev`，打开 http://localhost:3000。使用 `pnpm lint`、`pnpm typecheck` 和 `pnpm build` 验证。
 
-## Netlify 部署
+## Cloudflare Workers 部署
 
-在 Netlify 中导入商城仓库，配置上面三项 Shopify 变量。`netlify.toml` 配置了构建命令和 Next.js 插件。
+使用仓库指定的 Node.js 26 和 pnpm 安装依赖。在构建环境中设置上述三项公开 Shopify 变量及 `NEXT_PUBLIC_SITE_URL=https://zappale.com`。运行 `pnpm build:vinext` 后，可用 `pnpm start:vinext` 在本地预览构建产物。用有权限的 Cloudflare 账号运行 `pnpm deploy:vinext` 即可构建并发布 `zappale-shop`。
 
 先在云端预览用访客会话核对手机端购买、优惠码处理、Shopify 结账以及商品数量、小计和配送费用。
 
-当前 Shopify 结账链接指向 `zappale.com`。正式切换时，先把 `checkout.zappale.com` 连到 Shopify 并等 HTTPS 生效，再在切换窗口把它设为 Shopify Online Store 的主域名。通过预览站确认 Shopify 返回新子域名、结账可用之后，再将 `zappale.com` 指向 Netlify。[Shopify 域名切换文档](https://shopify.dev/docs/storefronts/hydrogen/deploy/go-live)
+正式域名和绑定由 `cloudflare.config.ts` 管理。`www.zappale.com` 会保留路径和查询参数跳转到 `zappale.com`。`checkout.zappale.com` 由 Shopify 承接。Worker 使用 KV 缓存和 Images 绑定。
+
+联系表单由 `cloudflare-worker.mjs` 转发至 `zappale-shop.netlify.app` 的 Netlify Forms。保留 Netlify 站点和现有的 `contact` 表单以接收客服消息。
 
 ## 商家需要完成的配置（本次未变更）
 

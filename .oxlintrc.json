@@ -7,6 +7,8 @@
   "ignorePatterns": [
     "components/liquid-glass/**",
     ".next/**",
+    ".cloudflare/**",
+    ".vinext/**",
     "dist/**",
     "build/**",
     ".agents/**",
