@@ -50,7 +50,9 @@ async function buildProductMetadata(
       ]
     : ["/og-default.png"];
   return {
-    title: product.seo.title,
+    title: product.seo.title.endsWith(` | ${shopConfig.site.name}`)
+      ? { absolute: product.seo.title }
+      : product.seo.title,
     description: product.seo.description,
     alternates: buildAlternates({
       pathname: canonicalPath,

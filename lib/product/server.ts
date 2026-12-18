@@ -12,11 +12,11 @@ import {
 import type { SearchIndexProductsParams } from "@/lib/shopify/operations/products/types";
 
 // Only valid inside a cache directive scope.
-// Empty and missing reads have no per-product tags, so the long profile would keep
+// Empty and missing reads have no per-product tags, so the populated profile would keep
 // collections, search, the sitemap, and product 404s stuck after a product is published.
 export function cacheCatalogRead(populated: boolean): void {
   if (populated) {
-    cacheLife("max");
+    cacheLife("minutes");
     return;
   }
   cacheLife({ expire: 60, revalidate: 30, stale: 0 });
@@ -62,7 +62,7 @@ export async function getProductRecommendations(params: {
   locale?: CommerceLocale;
 }): Promise<ProductCard[]> {
   "use cache: remote";
-  cacheLife("max");
+  cacheLife("minutes");
   cacheTag("products", `recommendations-${params.handle}`);
 
   const products = await fetchProductRecommendations(params);

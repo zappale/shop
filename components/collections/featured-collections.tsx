@@ -44,7 +44,7 @@ export function FeaturedCollections({ limit = 4 }: FeaturedCollectionsProps) {
 
 export function FeaturedCollectionsSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div aria-busy="true" className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
+    <div aria-busy="true" className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-5">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="grid gap-3">
           <ImagePlaceholder className="aspect-[4/5] animate-pulse rounded-lg border border-border/50" />
@@ -64,7 +64,7 @@ async function FeaturedCollectionsContent({ limit }: { limit: number }) {
   if (featured.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-5">
       {featured.map((collection) => (
         <Link
           key={collection.handle}

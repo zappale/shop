@@ -91,7 +91,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 export const generateMetadata = async (): Promise<Metadata> => {
   return {
-    description: `Discover everyday demi-fine necklaces, bracelets, rings, earrings, and anklets at ${shopConfig.site.name}.`,
+    description: `Discover everyday demi-fine necklaces, bracelets, bangles, rings, and earrings at ${shopConfig.site.name}.`,
     generator: shopConfig.site.name,
     metadataBase: new URL(shopConfig.site.url),
     openGraph: {

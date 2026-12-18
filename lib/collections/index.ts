@@ -24,6 +24,7 @@ export function getFeaturedCollections(
 ): CollectionWithThumbnail[] {
   return collections.filter(
     (collection) =>
+      collection.thumbnailProductId !== null &&
       collection.thumbnail !== null &&
       !HIDDEN_FEATURED_HANDLES.has(collection.handle) &&
       !collection.handle.startsWith("test"),

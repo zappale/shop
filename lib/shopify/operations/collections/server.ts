@@ -115,7 +115,7 @@ export async function fetchCollectionsListing({
 
   return flattenConnection(data.collections).map((node) => {
     const firstProduct = node.products.edges[0]?.node;
-    const raw = node.image ?? firstProduct?.featuredImage ?? null;
+    const raw = firstProduct?.featuredImage ?? node.image ?? null;
     return {
       ...transformShopifyCollection(node),
       thumbnail: raw

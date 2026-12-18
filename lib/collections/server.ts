@@ -40,7 +40,7 @@ export async function getCollections(
   params: { limit?: number; locale?: CommerceLocale } = {},
 ): Promise<Collection[]> {
   "use cache: remote";
-  cacheLife("max");
+  cacheLife("minutes");
   cacheTag("collections", "collections-index");
 
   const collections = await fetchCollections(params);
@@ -53,7 +53,7 @@ export async function getCollection(params: {
   locale?: CommerceLocale;
 }): Promise<Collection | undefined> {
   "use cache: remote";
-  cacheLife("max");
+  cacheLife("minutes");
   cacheTag("collections", `collection-${params.handle}`);
 
   const collection = await fetchCollection(params);
@@ -65,7 +65,7 @@ export async function getCollectionsListing(
   params: { limit?: number; locale?: CommerceLocale } = {},
 ): Promise<CollectionWithThumbnail[]> {
   "use cache: remote";
-  cacheLife("max");
+  cacheLife("minutes");
   cacheTag("collections", "collections-index");
 
   const collections = await fetchCollectionsListing(params);
@@ -165,7 +165,7 @@ export async function fetchCollectionResults({
 export async function getAllProductsCollection(): Promise<Collection> {
   const title = "All Jewelry";
   const description =
-    "Explore our full lineup of layering necklaces, delicate bracelets, sculptural rings, earrings, and anklets.";
+    "Explore our full lineup of layering necklaces, delicate bracelets, bangles, sculptural rings, and earrings.";
   return {
     handle: ALL_PRODUCTS_HANDLE,
     title,

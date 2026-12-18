@@ -64,7 +64,7 @@ export default function HomePage() {
               </div>
             </div>
             <Link
-              href="/products/rose-flower-pattern-bracelet"
+              href="/products/gold-tone-figaro-chain-necklace"
               className="group relative isolate block overflow-hidden rounded-xl bg-card focus-visible:outline-2"
             >
               <div className="relative aspect-[1.6] sm:aspect-[1.3] md:aspect-[1.12]">
@@ -73,13 +73,13 @@ export default function HomePage() {
                   loading="eager"
                   fetchPriority="high"
                   sizes="(min-width: 1536px) 730px, (min-width: 768px) 50vw, 100vw"
-                  src="https://cdn.shopify.com/s/files/1/0812/9393/4814/files/O1CN01SzCaVvhky9F2R3rs__2200751513691-0-cib.jpg?v=1794417236"
-                  alt="Rose flower cuff worn on the wrist"
+                  src="https://cdn.shopify.com/s/files/1/0812/9393/4814/files/zp-gold-tone-figaro-chain-necklace-2.jpg?v=1797578934"
+                  alt="Polished gold-tone Figaro chain on blue fabric"
                   className="object-cover object-[50%_53%]"
                 />
               </div>
               <span className="flex items-center justify-between gap-2 bg-card px-2 py-2.5 text-sm text-foreground sm:absolute sm:inset-x-4 sm:bottom-4 sm:rounded-lg sm:bg-white/95 sm:px-4">
-                Rose Flower Pattern Bracelet{" "}
+                Gold-Tone Figaro Chain Necklace{" "}
                 <ArrowRightIcon className="size-4" aria-hidden="true" />
               </span>
             </Link>

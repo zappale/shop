@@ -13,7 +13,7 @@ import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const title = "Collections";
   const description =
-    "Explore Zappale jewelry collections including necklaces, bracelets, earrings, rings, and anklets.";
+    "Explore Zappale jewelry collections including necklaces, bracelets, bangles, earrings, and rings.";
   return {
     alternates: buildAlternates({
       pathname: "/collections",
@@ -67,7 +67,7 @@ export default async function CollectionsPage() {
           </header>
 
           {collections.length > 0 ? (
-            <div className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-x-3.5 gap-y-6 sm:grid-cols-3 sm:gap-5">
               {collections.map((collection) => (
                 <CollectionCard
                   key={collection.handle}
