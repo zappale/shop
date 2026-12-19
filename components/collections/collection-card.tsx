@@ -27,12 +27,12 @@ export function CollectionCard({
     >
       <div
         data-slot="collection-card-image"
-        className="relative aspect-[4/5] overflow-hidden rounded-xl border border-border/60 bg-card transition-colors duration-300 group-hover:border-primary/30"
+        className="relative aspect-[4/5] overflow-hidden rounded-[4px] border border-border/80 bg-muted/75 transition-colors duration-300 group-hover:border-foreground/35"
       >
         {thumbnail ? (
           <Image
             alt={thumbnail.altText || title}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
             sizes="(min-width: 1024px) 25vw, 50vw"
             fill
             src={thumbnail.url}

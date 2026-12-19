@@ -100,7 +100,7 @@ async function CollectionCategoryTabs({ currentHandle }: { currentHandle: string
   return (
     <nav
       aria-label="Jewelry categories"
-      className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-0.5 scrollbar-hide lg:mx-0 lg:flex-wrap lg:px-0"
+      className="-mx-5 flex items-center gap-6 overflow-x-auto border-b border-border px-5 scrollbar-hide lg:mx-0 lg:flex-wrap lg:px-0"
     >
       {tabs.map((tab) => {
         const isActive = tab.handle === currentHandle;
@@ -110,10 +110,10 @@ async function CollectionCategoryTabs({ currentHandle }: { currentHandle: string
             aria-current={isActive ? "page" : undefined}
             href={`/collections/${tab.handle}`}
             className={cn(
-              "inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
+              "relative inline-flex h-11 shrink-0 items-center text-sm whitespace-nowrap transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-[1.5px] after:bg-foreground after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)]",
               isActive
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card text-foreground/85 hover:border-primary/40 hover:bg-accent hover:text-foreground",
+                ? "font-medium text-foreground after:scale-x-100"
+                : "text-muted-foreground hover:text-foreground after:scale-x-0 hover:after:scale-x-100",
             )}
           >
             {tab.title}

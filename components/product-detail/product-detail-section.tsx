@@ -1,11 +1,13 @@
 import { cn } from "cn";
 import {
+  ArrowUpRightIcon,
   ChevronRightIcon,
   HelpCircleIcon,
   MinusIcon,
   PlusIcon,
   ShieldCheckIcon,
   ShoppingCart,
+  SparklesIcon,
   TruckIcon,
 } from "lucide-react";
 import { type ReactNode, Suspense } from "react";
@@ -50,6 +52,7 @@ import {
   toStaticOptionGroups,
 } from "@/lib/product";
 import type { ProductDetails, ProductVariant, SelectedOptions } from "@/lib/product/types";
+import { findStudioMatchForProduct } from "@/lib/studio/scenes";
 
 import { SizeGuide } from "./size-guide";
 
@@ -204,6 +207,12 @@ function ProductInfoArea({
   const singleVariant = product.variantsCount === 1;
   const allInStock = product.defaultVariant?.availableForSale ?? product.availableForSale;
   const hasOptions = options.some((option) => option.values.length > 1);
+  const studioMatch = !product.isGiftCard
+    ? findStudioMatchForProduct(product.handle, product.title, product.category?.name)
+    : null;
+  const studioHref = studioMatch
+    ? `/studio/${studioMatch.studio}${studioMatch.pieceId ? `?piece=${studioMatch.pieceId}` : ""}`
+    : null;
   return (
     <div className="grid min-w-0 gap-7 lg:sticky lg:top-22 lg:col-span-4">
       <div
@@ -292,7 +301,30 @@ function ProductInfoArea({
           </Suspense>
         )}
 
-        <div className="grid gap-3 rounded-2xl border border-border/70 bg-card/80 p-4 text-xs text-muted-foreground">
+        {studioMatch && studioHref ? (
+          <Link
+            href={studioHref}
+            className="group flex items-center justify-between gap-3 rounded-[4px] border border-border bg-secondary/70 px-4 py-3.5 text-sm transition-colors hover:border-foreground/50 hover:bg-secondary"
+          >
+            <span className="flex items-center gap-2.5">
+              <SparklesIcon className="size-4 shrink-0 text-foreground" strokeWidth={1.5} />
+              <span>
+                <span className="block font-medium text-foreground">{studioMatch.label}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {studioMatch.fitted
+                    ? "Preview on model in daylight & candlelight"
+                    : "Preview styling combinations in our virtual studio"}
+                </span>
+              </span>
+            </span>
+            <ArrowUpRightIcon
+              className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+              aria-hidden="true"
+            />
+          </Link>
+        ) : null}
+
+        <div className="grid gap-3 rounded-[4px] border border-border bg-card/80 p-4 text-xs text-muted-foreground">
           <div className="flex items-start gap-2.5">
             <TruckIcon className="mt-0.5 size-4 shrink-0 text-foreground" strokeWidth={1.75} />
             <span>

@@ -71,11 +71,11 @@ async function FeaturedCollectionsContent({ limit }: { limit: number }) {
           href={`/collections/${collection.handle}`}
           className="group flex flex-col gap-3"
         >
-          <div className="relative aspect-[4/5] overflow-hidden rounded-lg border border-border/60 bg-card transition-colors group-hover:border-primary/30">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] border border-border/80 bg-muted/75 transition-colors duration-300 group-hover:border-foreground/35">
             {collection.thumbnail ? (
               <Image
                 alt={collection.thumbnail.altText || collection.title}
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                 fill
                 sizes="(min-width: 1024px) 25vw, 50vw"
                 loading="lazy"

@@ -61,7 +61,7 @@ function ProductCardImage({
     <div
       data-slot="product-card-image"
       className={cn(
-        "relative aspect-[4/5] overflow-hidden rounded-lg border border-border/60 bg-card transition-colors duration-300 group-hover:border-primary/30",
+        "relative aspect-[4/5] overflow-hidden rounded-[4px] border border-border/80 bg-muted/75 transition-colors duration-300 group-hover:border-foreground/35",
         className,
       )}
     >
@@ -70,7 +70,7 @@ function ProductCardImage({
           src={src}
           alt={alt}
           {...(width && height ? { height, width } : { fill: true })}
-          className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-[1.04]"
+          className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]"
           fetchPriority={fetchPriority}
           sizes="(min-width: 1024px) 24vw, (min-width: 640px) 33vw, 50vw"
           loading={loading}
@@ -79,8 +79,10 @@ function ProductCardImage({
         <ImagePlaceholder className="size-full" />
       )}
       {outOfStock && (
-        <div className="absolute left-2 top-2">
-          <Badge className="bg-card text-foreground">Sold</Badge>
+        <div className="absolute left-2.5 top-2.5">
+          <Badge className="rounded-[2px] bg-background/95 px-2 py-0.5 text-[11px] tracking-[0.08em] uppercase text-foreground">
+            Sold out
+          </Badge>
           <span className="sr-only">{outOfStockText}</span>
         </div>
       )}
@@ -106,7 +108,7 @@ function ProductCardTitle({ className, children, ...props }: ComponentProps<"h3"
     <h3
       data-slot="product-card-title"
       className={cn(
-        "line-clamp-2 min-h-[2.55em] font-serif text-lg font-medium leading-[1.25] sm:text-xl text-foreground transition-colors group-hover:text-foreground",
+        "line-clamp-2 min-h-[2.45em] font-serif text-lg font-medium leading-[1.22] tracking-[-0.015em] sm:text-[1.25rem] text-foreground transition-colors group-hover:underline group-hover:underline-offset-4 group-hover:decoration-border",
         className,
       )}
       {...props}

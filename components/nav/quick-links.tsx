@@ -106,7 +106,9 @@ function NavItem({ item }: { item: MenuItem }) {
                   url={item.url}
                   className="inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.08em] uppercase text-foreground transition-opacity hover:opacity-75"
                 >
-                  <span>View all collections</span>
+                  <span>
+                    {item.id === "nav-studio" ? "Open Styling Studio" : "View all collections"}
+                  </span>
                   <ArrowRightIcon className="size-3.5" aria-hidden="true" />
                 </MenuLink>
               ) : null}

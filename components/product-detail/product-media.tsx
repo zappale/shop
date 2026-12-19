@@ -232,7 +232,7 @@ function GridItem({
   priority: boolean;
 }) {
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border/60 bg-card">
+    <div className="relative aspect-square w-full overflow-hidden rounded-[4px] border border-border/80 bg-muted/75">
       {item.type === "video" ? (
         <MediaVideo item={item} priority={priority} />
       ) : item.type === "placeholder" ? (

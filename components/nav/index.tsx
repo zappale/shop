@@ -28,6 +28,25 @@ export async function Nav() {
     }));
 
   const items: MenuItem[] = [
+    {
+      id: "nav-studio",
+      items: [
+        {
+          id: "nav-studio-hand",
+          items: [],
+          title: "Hand Studio · Bracelets & Rings",
+          url: "/studio/hand",
+        },
+        {
+          id: "nav-studio-neck-ear",
+          items: [],
+          title: "Neck & Ear Studio · Necklaces & Earrings",
+          url: "/studio/neck-ear",
+        },
+      ],
+      title: "Try-On Studio",
+      url: "/studio",
+    },
     { id: "default-nav-shop", items: [], title: "Shop All", url: "/collections/all" },
     {
       id: "nav-collections",
@@ -43,22 +62,27 @@ export async function Nav() {
 
   return (
     <>
-      <div className="border-b border-primary/30 bg-background text-foreground">
+      <div className="border-b border-border bg-primary text-primary-foreground">
         <Container>
-          <div className="flex min-h-8 items-center justify-center gap-2 py-1.5 text-center text-xs tracking-[0.04em]">
+          <div className="flex min-h-8 items-center justify-center gap-2.5 py-1.5 text-center text-[11px] tracking-[0.1em] uppercase">
             <span>Complimentary US standard shipping on orders $50+</span>
             <span aria-hidden="true" className="hidden opacity-45 sm:inline">
               ·
             </span>
-            <span className="hidden opacity-90 sm:inline">Secure Shopify Checkout</span>
+            <Link
+              href="/studio"
+              className="hidden underline underline-offset-4 opacity-90 transition-opacity hover:opacity-100 sm:inline"
+            >
+              Live Virtual Try-On Studio
+            </Link>
           </div>
         </Container>
       </div>
       <nav
-        className="sticky top-0 z-30 w-full border-b border-border/70 bg-background/92 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md transition-shadow duration-250"
+        className="sticky top-0 z-30 w-full border-b border-border bg-background/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md transition-shadow duration-250"
         id="nav-outer"
       >
-        <Container className="grid h-14 max-sm:px-3 grid-cols-[auto_minmax(0,1fr)_auto] lg:h-16 items-center gap-2 lg:flex lg:gap-6">
+        <Container className="grid h-16 max-sm:px-3 grid-cols-[auto_minmax(0,1fr)_auto] lg:h-[72px] items-center gap-2 lg:flex lg:gap-7">
           <div className="flex items-center lg:hidden">
             <MobileMenu
               items={[
@@ -68,9 +92,12 @@ export async function Nav() {
             />
           </div>
 
-          <Link className="flex shrink-0 items-center justify-start gap-2.5" href="/">
-            <BrandMark className="hidden size-7 sm:block" />
-            <span className="font-serif text-[clamp(1.15rem,5vw,1.65rem)] font-medium tracking-[0.08em] uppercase text-foreground">
+          <Link
+            className="flex shrink-0 items-center justify-center gap-2.5 lg:justify-start"
+            href="/"
+          >
+            <BrandMark className="hidden size-6 sm:block" />
+            <span className="font-serif text-[clamp(1.35rem,5vw,1.9rem)] font-medium tracking-[0.19em] uppercase text-foreground">
               {shopConfig.site.name}
             </span>
           </Link>

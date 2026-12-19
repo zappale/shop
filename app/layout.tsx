@@ -22,7 +22,7 @@ import { shopConfig } from "@/lib/config";
 export const ensureStatic = "prefetch";
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#fcfaf6",
 };
 
 const cormorant = Cormorant_Garamond({

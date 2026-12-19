@@ -43,7 +43,7 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
   return (
     <Sheet open={isOverlayOpen} onOpenChange={setOverlayOpen}>
       <SheetContent
-        className="gap-0 bg-card p-0"
+        className="gap-0 bg-background p-0"
         closeButton={false}
         initialFocus={
           checkoutFallback === "checkout-retry"
@@ -53,9 +53,9 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
         overlay
         side="right"
       >
-        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border/70 px-5">
-          <div className="flex items-center gap-2">
-            <SheetTitle className="font-serif text-2xl font-normal leading-none">
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-6">
+          <div className="flex items-center gap-2.5">
+            <SheetTitle className="font-serif text-2xl font-medium tracking-[-0.02em] leading-none">
               {title}
             </SheetTitle>
             <CartCountBadge />
@@ -63,9 +63,9 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
           <SheetClose
             render={<Button size="icon" variant="ghost" />}
             aria-label="Close cart"
-            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:size-9"
+            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
           >
-            <XIcon className="size-5" />
+            <XIcon className="size-4" />
           </SheetClose>
         </div>
         <SheetDescription className="sr-only">{description}</SheetDescription>
@@ -78,6 +78,7 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
 function OverlayContent({ checkoutButton }: { checkoutButton: Ref<HTMLButtonElement> }) {
   const cart = useCart((state) => state.data);
   const isLoading = useCart((state) => state.loading);
+  const isRevalidating = useCart((state) => state.revalidating);
   const hasPendingLines = useCart((state) => state.pending.lines.size > 0);
   const { checkoutFallback, setOverlayOpen } = useCartDrawer();
   const isRetry = checkoutFallback === "checkout-retry";
@@ -93,7 +94,7 @@ function OverlayContent({ checkoutButton }: { checkoutButton: Ref<HTMLButtonElem
         : "Checkout didn’t open. Try adding the item again."}
     </p>
   ) : null;
-  if ((isLoading || hasPendingLines) && cart.lines.nodes.length === 0) {
+  if ((isLoading || isRevalidating || hasPendingLines) && cart.lines.nodes.length === 0) {
     return (
       <div
         className="flex h-full items-center justify-center gap-2.5 text-sm text-muted-foreground"

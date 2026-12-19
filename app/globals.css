@@ -49,28 +49,31 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
-  --background: #ffffff;
-  --foreground: var(--primary);
-  --card: #ffffff;
-  --card-foreground: var(--primary);
-  --popover: #FFFFFF;
-  --popover-foreground: var(--primary);
-  --primary: #272c30;
-  --primary-foreground: #ffffff;
-  --secondary: #f4f4f4;
-  --secondary-foreground: var(--primary);
-  --muted: #f4f4f4;
-  --muted-foreground: #5E5E5E;
-  --accent: #f1f1f1;
-  --accent-foreground: var(--primary);
-  --destructive: #a61b2b;
-  --destructive-foreground: #fff9f9;
-  --positive: #2d6a4f;
-  --positive-foreground: #ffffff;
-  --border: #e4e4e4;
-  --input: #dedede;
-  --ring: var(--primary);
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius: 0.25rem;
+  --background: #fcfaf6;
+  --foreground: #241e19;
+  --card: #f7f3ec;
+  --card-foreground: #241e19;
+  --popover: #fcfaf6;
+  --popover-foreground: #241e19;
+  --primary: #241e19;
+  --primary-foreground: #fcfaf6;
+  --secondary: #f2ece3;
+  --secondary-foreground: #241e19;
+  --muted: #eee8df;
+  --muted-foreground: #695f56;
+  --accent: #eae2d6;
+  --accent-foreground: #241e19;
+  --destructive: #9e2a2b;
+  --destructive-foreground: #fcfaf6;
+  --positive: #3b6248;
+  --positive-foreground: #fcfaf6;
+  --border: #ddd6cc;
+  --input: #d5cdc2;
+  --ring: #241e19;
+  --champagne: #c9b59d;
+  --gold: #ad874c;
 }
 
 @layer components {
@@ -216,24 +219,32 @@
 
 
 .product-cart-icon {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border-radius: 50%;
-  background-color: var(--card);
+  background-color: var(--background);
   color: var(--foreground);
   border: 1px solid var(--border);
-  box-shadow: 0 1px 5px rgb(39 44 48 / 12%);
+  box-shadow: 0 2px 10px rgb(36 30 25 / 8%);
+  transition:
+    background-color 0.24s var(--ease-luxury),
+    color 0.24s var(--ease-luxury),
+    border-color 0.24s var(--ease-luxury);
 }
-.product-cart-icon svg { width: 21px; height: 21px; }
-.product-cart-icon:enabled:hover { background-color: var(--accent); }
+.product-cart-icon svg { width: 18px; height: 18px; stroke-width: 1.5; }
+.product-cart-icon:enabled:hover {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
 
 .header-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
 }
-.header-action svg { width: 25px; height: 25px; stroke-width: 1.75; }
+.header-action svg { width: 21px; height: 21px; stroke-width: 1.5; }

@@ -23,13 +23,13 @@ export function OptionPicker({
       <div className="flex flex-wrap gap-2">
         {option.values.map((value) => {
           const classes = cn(
-            "grid place-items-center max-lg:min-h-11 max-lg:min-w-11 px-4 text-center text-sm rounded-full transition-all border",
+            "grid place-items-center max-lg:min-h-11 max-lg:min-w-11 px-4 text-center text-sm rounded-[3px] transition-all border",
             compact ? "py-1.5" : "py-2",
             !value.exists || !value.available
               ? "font-normal border-dashed border-border text-muted-foreground/50 line-through cursor-not-allowed"
               : value.selected
-                ? "font-medium border-primary bg-primary text-primary-foreground starting:border-border starting:bg-card starting:text-muted-foreground"
-                : "font-normal border-border bg-card text-foreground/85 hover:border-primary/50 hover:text-foreground",
+                ? "font-medium border-primary bg-primary text-primary-foreground starting:border-border starting:bg-background starting:text-muted-foreground"
+                : "font-normal border-border bg-background text-foreground/85 hover:border-primary/60 hover:text-foreground",
             value.exists && !value.available && "border-dashed line-through",
           );
 

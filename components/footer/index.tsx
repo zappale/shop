@@ -81,13 +81,43 @@ export async function Footer() {
                 </div>
 
                 <div className="grid content-start gap-3">
-                  <h2 className="text-xs font-medium tracking-[0.14em] uppercase">Journal</h2>
-                  <Link href="/blogs/news" className="text-sm text-foreground/80 hover:underline">
-                    Read the journal
-                  </Link>
-                  <Link href="/pages/about" className="text-sm text-foreground/80 hover:underline">
-                    About Zappale
-                  </Link>
+                  <h2 className="text-xs font-medium tracking-[0.14em] uppercase text-foreground">
+                    Try-On Studio
+                  </h2>
+                  <ul className="grid gap-2">
+                    <li>
+                      <Link
+                        href="/studio/hand"
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
+                      >
+                        Hand Studio
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/studio/neck-ear"
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
+                      >
+                        Neck &amp; Ear Studio
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/blogs/news"
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
+                      >
+                        Read the journal
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        href="/pages/about"
+                        className="text-sm text-foreground/80 transition-colors hover:text-foreground"
+                      >
+                        About Zappale
+                      </Link>
+                    </li>
+                  </ul>
                 </div>
 
                 <div className="grid content-start gap-3">

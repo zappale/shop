@@ -34,7 +34,7 @@ export function BrowseToolbar({
                 size="lg"
                 variant="outline"
                 type="button"
-                className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-secondary"
               >
                 <SlidersHorizontalIcon className="size-4 text-foreground" />
                 <span>Filters</span>
